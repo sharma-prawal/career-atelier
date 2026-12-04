@@ -1,0 +1,204 @@
+@import "tailwindcss";
+@import "@fontsource-variable/bricolage-grotesque";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/jetbrains-mono";
+
+:root {
+  /* Tactile Architectural Limestone & Carbon Ink Studio Palette */
+  --bg-desk: #ebe7de;
+  --bg-folio: #f8f6f0;
+  --bg-recess: #e2ddd2;
+  --bg-tint: rgba(21, 57, 199, 0.07);
+  --bg-ink: #141517;
+
+  --ink-primary: #141517;
+  --ink-secondary: #4a4742;
+  --ink-muted: #726d65;
+  --ink-on-dark: #f5f2eb;
+
+  --line-hairline: rgba(20, 21, 23, 0.12);
+  --line-strong: rgba(20, 21, 23, 0.24);
+
+  /* Single Committed Accent: Klein Ultramarine */
+  --accent-cobalt: #1539c7;
+  --accent-cobalt-bright: #1e46e0;
+  --accent-cobalt-soft: rgba(21, 57, 199, 0.1);
+
+  /* Semantic Status Tones */
+  --state-verified: #0f6b53;
+  --state-verified-soft: rgba(15, 107, 83, 0.1);
+  --state-stretch: #b45309;
+  --state-stretch-soft: rgba(180, 83, 9, 0.1);
+  --state-alert: #a11d33;
+  --state-alert-soft: rgba(161, 29, 51, 0.1);
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  --font-display: "Bricolage Grotesque Variable", "Geist Variable", system-ui, sans-serif;
+  --font-sans: "Geist Variable", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg-desk);
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    font-feature-settings: "kern" 1, "liga" 1;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background-color: var(--bg-desk);
+    color: var(--ink-primary);
+    line-height: 1.55;
+  }
+
+  ::selection {
+    background-color: rgba(21, 57, 199, 0.24);
+  }
+
+  input,
+  textarea,
+  select {
+    caret-color: var(--accent-cobalt);
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    outline: 2px solid var(--accent-cobalt);
+    outline-offset: 2px;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.03em;
+}
+
+.font-mono-data {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* Editorial folio surfaces (minimal sharp corners, hairline geometry, no generic SaaS shadows) */
+.folio-surface {
+  background-color: var(--bg-folio);
+  border: 1px solid var(--line-hairline);
+  border-radius: 6px;
+}
+
+.folio-recess {
+  background-color: var(--bg-recess);
+  border: 1px solid var(--line-hairline);
+  border-radius: 6px;
+}
+
+.folio-divider {
+  border-color: var(--line-hairline);
+}
+
+/* Tactile press feedback */
+.btn-tactile {
+  transition:
+    transform 150ms var(--ease-out),
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease;
+}
+
+.btn-tactile:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .folio-interactive {
+    transition:
+      transform 220ms var(--ease-out),
+      border-color 180ms ease,
+      background-color 180ms ease;
+  }
+  .folio-interactive:hover {
+    transform: translateY(-2px);
+    border-color: var(--line-strong);
+  }
+}
+
+/* Drafting canvas dot grid reserved strictly inside interactive architecture diagrams */
+.blueprint-grid-bg {
+  background-color: #f4f1ea;
+  background-image: radial-gradient(rgba(20, 21, 23, 0.16) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+@keyframes flowPacket {
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+
+.edge-flow-animated {
+  stroke-dasharray: 6 8;
+  animation: flowPacket 1.4s linear infinite;
+}
+
+/* 3D Tactile Flashcard Mechanics */
+.flip-perspective {
+  perspective: 1200px;
+}
+
+.flip-card-inner {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 420ms var(--ease-out);
+}
+
+.flip-card-inner[data-flipped="true"] {
+  transform: rotateY(180deg);
+}
+
+.flip-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.flip-face-back {
+  transform: rotateY(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .edge-flow-animated {
+    animation: none;
+  }
+  .folio-interactive:hover {
+    transform: none;
+  }
+  .btn-tactile:active:not(:disabled) {
+    transform: none;
+  }
+  .flip-card-inner {
+    transition: none;
+  }
+}
