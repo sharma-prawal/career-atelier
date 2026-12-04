@@ -2,6 +2,8 @@
 
 > A calm, tactile 1–3 month interview preparation studio tailored for senior engineers and leaders targeting **Engineering Manager**, **Tech Lead / Staff**, **AI Lead**, and **Principal Architect** loops — with a live runnable DSA dojo, interactive system blueprints, GenAI & MERN labs, and a Groq-powered AI buddy.
 
+**Live:** [career-atelier.vercel.app](https://career-atelier.vercel.app)
+
 <p align="center">
   <img src="docs/screenshots/desktop-desk.png" width="48%" alt="Studio Desk with 5-Pillar Readiness Constellation and Verified Production Ledger" />
   <img src="docs/screenshots/desktop-dsa.png" width="48%" alt="DSA Dojo with live in-browser JavaScript test runner" />
