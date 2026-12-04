@@ -21,32 +21,46 @@ export function FlipCard({
   return (
     <div className="flip-perspective">
       <div
-        className="flip-card-inner min-h-[290px]"
+        className="flip-card-inner min-h-[245px]"
         data-flipped={flipped ? 'true' : 'false'}
       >
-        {/* Front Face */}
+        {/* Front Face — click card anywhere to flip */}
         <div
-          className={`flip-face folio-surface p-5 flex flex-col justify-between gap-4 min-h-[290px] ${
+          onClick={() => setFlipped(true)}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              setFlipped(true);
+            }
+          }}
+          className={`flip-face folio-surface folio-interactive p-5 flex flex-col justify-between gap-3 min-h-[245px] cursor-pointer text-left ${
             flipped ? 'pointer-events-none' : ''
           }`}
         >
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             <div className="flex items-center justify-between gap-2">
               <span className="font-mono-data text-[11px] uppercase tracking-[0.06em] text-[var(--accent-cobalt)] font-semibold">
                 {card.category}
               </span>
-              <button
-                type="button"
-                onClick={onToggleMastered}
-                className={`btn-tactile px-2 py-0.5 rounded-[4px] text-[11px] font-medium inline-flex items-center gap-1 cursor-pointer border ${
-                  isMastered
-                    ? 'bg-[var(--state-verified-soft)] border-[var(--state-verified)]/30 text-[var(--state-verified)]'
-                    : 'bg-[var(--bg-recess)] border-[var(--line-hairline)] text-[var(--ink-muted)]'
-                }`}
-              >
-                <CheckCircle size={12} weight={isMastered ? 'fill' : 'regular'} />
-                <span>{isMastered ? 'Mastered' : 'Mark Mastered'}</span>
-              </button>
+              {isMastered ? (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onToggleMastered();
+                  }}
+                  className="btn-tactile px-2 py-0.5 rounded-[4px] text-[11px] font-medium inline-flex items-center gap-1 cursor-pointer border bg-[var(--state-verified-soft)] border-[var(--state-verified)]/30 text-[var(--state-verified)]"
+                >
+                  <CheckCircle size={12} weight="fill" />
+                  <span>Mastered</span>
+                </button>
+              ) : (
+                <span className="font-mono-data text-[10.5px] text-[var(--ink-muted)]">
+                  Recall check
+                </span>
+              )}
             </div>
 
             <h3 className="font-display text-[17px] font-semibold text-[var(--ink-primary)] leading-snug">
@@ -60,14 +74,17 @@ export function FlipCard({
 
           <div className="flex items-center justify-between gap-2 pt-3 border-t border-[var(--line-hairline)]">
             <span className="text-[11.5px] text-[var(--ink-muted)]">
-              Think through your answer first
+              Explain aloud, then click card to check
             </span>
             <button
               type="button"
-              onClick={() => setFlipped(true)}
-              className="btn-tactile px-3 py-1.5 rounded-[5px] text-[12.5px] font-medium bg-[var(--bg-ink)] text-[var(--ink-on-dark)] inline-flex items-center gap-1.5 cursor-pointer"
+              onClick={(e) => {
+                e.stopPropagation();
+                setFlipped(true);
+              }}
+              className="btn-tactile px-3 py-1.5 rounded-[5px] text-[12px] font-medium bg-[var(--bg-ink)] text-[var(--ink-on-dark)] inline-flex items-center gap-1.5 cursor-pointer shrink-0"
             >
-              <ArrowsClockwise size={14} />
+              <ArrowsClockwise size={13} />
               <span>Flip Answer</span>
             </button>
           </div>
@@ -75,7 +92,8 @@ export function FlipCard({
 
         {/* Back Face */}
         <div
-          className={`flip-face flip-face-back absolute inset-0 folio-surface p-5 flex flex-col justify-between gap-3 overflow-y-auto ${
+          onClick={() => setFlipped(false)}
+          className={`flip-face flip-face-back absolute inset-0 folio-surface p-5 flex flex-col justify-between gap-3 overflow-y-auto cursor-pointer ${
             !flipped ? 'pointer-events-none' : ''
           }`}
         >
@@ -86,7 +104,10 @@ export function FlipCard({
               </span>
               <button
                 type="button"
-                onClick={() => setFlipped(false)}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setFlipped(false);
+                }}
                 className="text-[11.5px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] inline-flex items-center gap-1 cursor-pointer"
               >
                 <ArrowsClockwise size={13} />
@@ -111,14 +132,21 @@ export function FlipCard({
           <div className="flex items-center justify-between gap-2 pt-2 border-t border-[var(--line-hairline)]">
             <button
               type="button"
-              onClick={onToggleMastered}
-              className="text-[12px] font-medium text-[var(--state-verified)] hover:underline cursor-pointer"
+              onClick={(e) => {
+                e.stopPropagation();
+                onToggleMastered();
+              }}
+              className="text-[12px] font-medium text-[var(--state-verified)] hover:underline cursor-pointer inline-flex items-center gap-1"
             >
-              {isMastered ? 'Mastered ✓' : 'Mark Mastered'}
+              <CheckCircle size={13} weight={isMastered ? 'fill' : 'regular'} />
+              <span>{isMastered ? 'Mastered ✓' : 'Mark Mastered'}</span>
             </button>
             <button
               type="button"
-              onClick={onGrillWithGroq}
+              onClick={(e) => {
+                e.stopPropagation();
+                onGrillWithGroq();
+              }}
               className="btn-tactile px-2.5 py-1 rounded-[5px] text-[12px] font-medium bg-[var(--accent-cobalt)] text-white inline-flex items-center gap-1 cursor-pointer"
             >
               <Sparkle size={13} weight="fill" />

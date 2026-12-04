@@ -75,6 +75,17 @@ export default function App() {
     refreshEnvStatus();
   }, [refreshEnvStatus]);
 
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (envModalOpen) setEnvModalOpen(false);
+        else if (buddyDrawerOpen) setBuddyDrawerOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [envModalOpen, buddyDrawerOpen]);
+
   const handleLaunchRehearsal = useCallback(
     (intent: Omit<RehearsalLaunchIntent, 'nonce'>) => {
       setLaunchIntent({ ...intent, nonce: Date.now() });
@@ -108,118 +119,128 @@ export default function App() {
         onToggleBuddyDrawer={() => setBuddyDrawerOpen((prev) => !prev)}
         totalMinutesLogged={totalMinutesLogged}
       >
-        {state.activeRoom === 'desk' && (
-          <StudioDeskView
-            state={state}
-            onSelectRoom={setActiveRoom}
-            onUpdateNarrative={updateNarrativeDraft}
-            onLaunchRehearsal={handleLaunchRehearsal}
-          />
-        )}
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={state.activeRoom}
+            initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: -4 }}
+            transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
+          >
+            {state.activeRoom === 'desk' && (
+              <StudioDeskView
+                state={state}
+                onSelectRoom={setActiveRoom}
+                onUpdateNarrative={updateNarrativeDraft}
+                onLaunchRehearsal={handleLaunchRehearsal}
+              />
+            )}
 
-        {state.activeRoom === 'dsa' && (
-          <DsaDojoView
-            activeRole={state.activeRole}
-            solvedDsaIds={state.solvedDsaIds}
-            dsaDrafts={state.dsaDrafts}
-            refreshedFundamentalIds={state.refreshedFundamentalIds}
-            onToggleFundamental={toggleFundamentalRefreshed}
-            onSaveDraft={saveDsaDraft}
-            onLogSession={(summary, minutes) =>
-              logSession({ room: 'dsa', role: state.activeRole, minutes, summary })
-            }
-            onLaunchRehearsal={handleLaunchRehearsal}
-          />
-        )}
+            {state.activeRoom === 'dsa' && (
+              <DsaDojoView
+                activeRole={state.activeRole}
+                solvedDsaIds={state.solvedDsaIds}
+                dsaDrafts={state.dsaDrafts}
+                refreshedFundamentalIds={state.refreshedFundamentalIds}
+                onToggleFundamental={toggleFundamentalRefreshed}
+                onSaveDraft={saveDsaDraft}
+                onLogSession={(summary, minutes) =>
+                  logSession({ room: 'dsa', role: state.activeRole, minutes, summary })
+                }
+                onLaunchRehearsal={handleLaunchRehearsal}
+              />
+            )}
 
-        {state.activeRoom === 'systems' && (
-          <SystemsLabView
-            activeRole={state.activeRole}
-            selectedBlueprintId={state.selectedBlueprintId}
-            onSelectBlueprint={setSelectedBlueprintId}
-            reviewedChallengeIds={state.reviewedChallengeIds}
-            challengeNotes={state.challengeNotes}
-            refreshedFundamentalIds={state.refreshedFundamentalIds}
-            onToggleFundamental={toggleFundamentalRefreshed}
-            onSaveChallengeNote={saveChallengeNote}
-            onLaunchRehearsal={handleLaunchRehearsal}
-          />
-        )}
+            {state.activeRoom === 'systems' && (
+              <SystemsLabView
+                activeRole={state.activeRole}
+                selectedBlueprintId={state.selectedBlueprintId}
+                onSelectBlueprint={setSelectedBlueprintId}
+                reviewedChallengeIds={state.reviewedChallengeIds}
+                challengeNotes={state.challengeNotes}
+                refreshedFundamentalIds={state.refreshedFundamentalIds}
+                onToggleFundamental={toggleFundamentalRefreshed}
+                onSaveChallengeNote={saveChallengeNote}
+                onLaunchRehearsal={handleLaunchRehearsal}
+              />
+            )}
 
-        {state.activeRoom === 'genai' && (
-          <GenAiLabView
-            masteredCardIds={state.masteredCardIds}
-            solvedQuizIds={state.solvedQuizIds}
-            refreshedFundamentalIds={state.refreshedFundamentalIds}
-            onToggleFundamental={toggleFundamentalRefreshed}
-            onToggleMastered={toggleMasteredCard}
-            onSolveQuiz={(id) => {
-              markQuizSolved(id);
-              logSession({
-                room: 'genai',
-                role: state.activeRole,
-                minutes: 5,
-                summary: `Cleared GenAI production quiz (${id})`,
-              });
-            }}
-            onLaunchRehearsal={handleLaunchRehearsal}
-          />
-        )}
+            {state.activeRoom === 'genai' && (
+              <GenAiLabView
+                masteredCardIds={state.masteredCardIds}
+                solvedQuizIds={state.solvedQuizIds}
+                refreshedFundamentalIds={state.refreshedFundamentalIds}
+                onToggleFundamental={toggleFundamentalRefreshed}
+                onToggleMastered={toggleMasteredCard}
+                onSolveQuiz={(id) => {
+                  markQuizSolved(id);
+                  logSession({
+                    room: 'genai',
+                    role: state.activeRole,
+                    minutes: 5,
+                    summary: `Cleared GenAI production quiz (${id})`,
+                  });
+                }}
+                onLaunchRehearsal={handleLaunchRehearsal}
+              />
+            )}
 
-        {state.activeRoom === 'mern' && (
-          <MernStackView
-            masteredCardIds={state.masteredCardIds}
-            solvedQuizIds={state.solvedQuizIds}
-            refreshedFundamentalIds={state.refreshedFundamentalIds}
-            onToggleFundamental={toggleFundamentalRefreshed}
-            onToggleMastered={toggleMasteredCard}
-            onSolveQuiz={(id) => {
-              markQuizSolved(id);
-              logSession({
-                room: 'mern',
-                role: state.activeRole,
-                minutes: 5,
-                summary: `Cleared MERN/DB quiz (${id})`,
-              });
-            }}
-            onLaunchRehearsal={handleLaunchRehearsal}
-          />
-        )}
+            {state.activeRoom === 'mern' && (
+              <MernStackView
+                masteredCardIds={state.masteredCardIds}
+                solvedQuizIds={state.solvedQuizIds}
+                refreshedFundamentalIds={state.refreshedFundamentalIds}
+                onToggleFundamental={toggleFundamentalRefreshed}
+                onToggleMastered={toggleMasteredCard}
+                onSolveQuiz={(id) => {
+                  markQuizSolved(id);
+                  logSession({
+                    room: 'mern',
+                    role: state.activeRole,
+                    minutes: 5,
+                    summary: `Cleared MERN/DB quiz (${id})`,
+                  });
+                }}
+                onLaunchRehearsal={handleLaunchRehearsal}
+              />
+            )}
 
-        {state.activeRoom === 'stories' && (
-          <StoriesAtlasView
-            state={state}
-            envConfigured={envStatus.configured}
-            onUpdateStory={updateStory}
-            onAddStory={addCustomStory}
-            onToggleTask={toggleTask}
-            onToggleFundamental={toggleFundamentalRefreshed}
-            onSelectRoom={setActiveRoom}
-            onSelectCompany={setSelectedCompanyId}
-            onLogSession={(summary, minutes) =>
-              logSession({ room: 'stories', role: state.activeRole, minutes, summary })
-            }
-            onLaunchRehearsal={handleLaunchRehearsal}
-            onExportBackup={exportBackupJson}
-            onImportBackup={importBackupJson}
-          />
-        )}
+            {state.activeRoom === 'stories' && (
+              <StoriesAtlasView
+                state={state}
+                envConfigured={envStatus.configured}
+                onUpdateStory={updateStory}
+                onAddStory={addCustomStory}
+                onToggleTask={toggleTask}
+                onToggleFundamental={toggleFundamentalRefreshed}
+                onSelectRoom={setActiveRoom}
+                onSelectCompany={setSelectedCompanyId}
+                onLogSession={(summary, minutes) =>
+                  logSession({ room: 'stories', role: state.activeRole, minutes, summary })
+                }
+                onLaunchRehearsal={handleLaunchRehearsal}
+                onExportBackup={exportBackupJson}
+                onImportBackup={importBackupJson}
+              />
+            )}
 
-        {state.activeRoom === 'rehearsal' && (
-          <GroqBuddyView
-            activeRole={state.activeRole}
-            envConfigured={envStatus.configured}
-            groqModel={state.groqModel}
-            availableModels={availableModels}
-            onChangeModel={setGroqModel}
-            onOpenEnvStatus={() => setEnvModalOpen(true)}
-            launchIntent={launchIntent}
-            onEvaluationSaved={addEvaluation}
-            onLogSession={(summary, minutes) =>
-              logSession({ room: 'rehearsal', role: state.activeRole, minutes, summary })
-            }
-          />
-        )}
+            {state.activeRoom === 'rehearsal' && (
+              <GroqBuddyView
+                activeRole={state.activeRole}
+                envConfigured={envStatus.configured}
+                groqModel={state.groqModel}
+                availableModels={availableModels}
+                onChangeModel={setGroqModel}
+                onOpenEnvStatus={() => setEnvModalOpen(true)}
+                launchIntent={launchIntent}
+                onEvaluationSaved={addEvaluation}
+                onLogSession={(summary, minutes) =>
+                  logSession({ room: 'rehearsal', role: state.activeRole, minutes, summary })
+                }
+              />
+            )}
+          </motion.div>
+        </AnimatePresence>
       </StudioShell>
 
       {/* Instant Slide-Over Groq Partner Drawer (keeps context while coding or reviewing cards) */}

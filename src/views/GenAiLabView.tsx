@@ -2,6 +2,7 @@ import { Atom, BookOpen, CheckCircle, Sparkle, WarningCircle } from '@phosphor-i
 import { useMemo, useState } from 'react';
 import { FlipCard } from '../components/FlipCard';
 import { FundamentalsSheet } from '../components/FundamentalsSheet';
+import { InlineCodeText } from '../components/InlineCodeText';
 import { FUNDAMENTAL_TOPICS } from '../data/fundamentals';
 import { STACK_BUG_QUIZZES, TECH_FLASHCARDS } from '../data/techDeepDives';
 import type { RehearsalLaunchIntent } from '../services/storage';
@@ -26,7 +27,19 @@ export function GenAiLabView({
   onLaunchRehearsal,
 }: GenAiLabViewProps) {
   const [modeTab, setModeTab] = useState<'lab' | 'fundamentals'>('lab');
+  const [selectedAiCategory, setSelectedAiCategory] = useState<string>('All');
   const aiCards = useMemo(() => TECH_FLASHCARDS.filter((c) => c.track === 'genai'), []);
+  const aiCategories = useMemo(
+    () => ['All', ...Array.from(new Set(aiCards.map((c) => c.category)))],
+    [aiCards],
+  );
+  const filteredAiCards = useMemo(
+    () =>
+      selectedAiCategory === 'All'
+        ? aiCards
+        : aiCards.filter((c) => c.category === selectedAiCategory),
+    [aiCards, selectedAiCategory],
+  );
   const aiQuizzes = useMemo(() => STACK_BUG_QUIZZES.filter((q) => q.track === 'genai'), []);
   const aiFundamentals = useMemo(
     () => FUNDAMENTAL_TOPICS.filter((t) => t.pillar === 'genai'),
@@ -54,9 +67,8 @@ export function GenAiLabView({
     const retrievalMs = 45 + topK * 4;
     const rerankMs = useReranker ? 95 : 0;
     const prefillBase = modelTier === 'fast-20b' ? 140 : modelTier === '70b' ? 320 : 620;
-    const ttftUncachedMs = Math.round(
-      embedMs + retrievalMs + rerankMs + prefillBase + totalInputTokens * 0.035,
-    );
+    const prefillMs = Math.round(prefillBase + totalInputTokens * 0.035);
+    const ttftUncachedMs = Math.round(embedMs + retrievalMs + rerankMs + prefillMs);
     const cacheLatencyMs = 32;
     const blendedP50Ms = Math.round(
       (cacheHitPct / 100) * cacheLatencyMs + (1 - cacheHitPct / 100) * ttftUncachedMs,
@@ -76,6 +88,10 @@ export function GenAiLabView({
       ttftUncachedMs,
       blendedP50Ms,
       monthlyCost,
+      embedMs,
+      retrievalMs,
+      rerankMs,
+      prefillMs,
     };
   }, [chunkTokens, topK, useReranker, cacheHitPct, dailyQueries, modelTier]);
 
@@ -279,49 +295,125 @@ export function GenAiLabView({
             </div>
           </div>
 
-          {/* Live Readout Block */}
-          <div className="lg:col-span-5 p-5 rounded-[6px] bg-[var(--bg-ink)] text-[var(--ink-on-dark)] grid grid-cols-2 gap-4">
-            <div>
-              <div className="text-[11px] font-mono-data text-stone-400">Context / Prompt</div>
-              <div className="font-mono-data text-2xl font-semibold mt-0.5 tabular-nums">
-                {simMetrics.totalInputTokens.toLocaleString()} tok
+          {/* Live Readout Block + Animated TTFT Stage Waterfall */}
+          <div className="lg:col-span-5 p-5 rounded-[6px] bg-[var(--bg-ink)] text-[var(--ink-on-dark)] space-y-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <div className="text-[11px] font-mono-data text-stone-400">Context / Prompt</div>
+                <div className="font-mono-data text-2xl font-semibold mt-0.5 tabular-nums">
+                  {simMetrics.totalInputTokens.toLocaleString()} tok
+                </div>
+              </div>
+              <div>
+                <div className="text-[11px] font-mono-data text-stone-400">Uncached TTFT</div>
+                <div className="font-mono-data text-2xl font-semibold mt-0.5 tabular-nums">
+                  {simMetrics.ttftUncachedMs} ms
+                </div>
+              </div>
+              <div>
+                <div className="text-[11px] font-mono-data text-stone-400">Blended P50 TTFT</div>
+                <div className="font-mono-data text-2xl font-semibold text-emerald-300 mt-0.5 tabular-nums">
+                  {simMetrics.blendedP50Ms} ms
+                </div>
+              </div>
+              <div>
+                <div className="text-[11px] font-mono-data text-stone-400">Est. Monthly Spend</div>
+                <div className="font-mono-data text-2xl font-semibold text-amber-300 mt-0.5 tabular-nums">
+                  ${simMetrics.monthlyCost.toLocaleString()}/mo
+                </div>
               </div>
             </div>
-            <div>
-              <div className="text-[11px] font-mono-data text-stone-400">Uncached TTFT</div>
-              <div className="font-mono-data text-2xl font-semibold mt-0.5 tabular-nums">
-                {simMetrics.ttftUncachedMs} ms
+
+            {/* Proportional Uncached Latency Stage Bar */}
+            <div className="pt-3 border-t border-white/10 space-y-1.5">
+              <div className="flex justify-between text-[10.5px] font-mono-data text-stone-400">
+                <span>TTFT Breakdown (Uncached)</span>
+                <span>{simMetrics.ttftUncachedMs} ms total</span>
               </div>
-            </div>
-            <div>
-              <div className="text-[11px] font-mono-data text-stone-400">Blended P50 TTFT</div>
-              <div className="font-mono-data text-2xl font-semibold text-emerald-300 mt-0.5 tabular-nums">
-                {simMetrics.blendedP50Ms} ms
+              <div className="h-2.5 w-full rounded-[3px] overflow-hidden flex bg-white/10">
+                <div
+                  style={{ width: `${(simMetrics.embedMs / simMetrics.ttftUncachedMs) * 100}%` }}
+                  title={`Embed ${simMetrics.embedMs}ms`}
+                  className="bg-sky-400 transition-all duration-200"
+                />
+                <div
+                  style={{ width: `${(simMetrics.retrievalMs / simMetrics.ttftUncachedMs) * 100}%` }}
+                  title={`Vector Search ${simMetrics.retrievalMs}ms`}
+                  className="bg-teal-400 transition-all duration-200"
+                />
+                {simMetrics.rerankMs > 0 && (
+                  <div
+                    style={{ width: `${(simMetrics.rerankMs / simMetrics.ttftUncachedMs) * 100}%` }}
+                    title={`Cross-Encoder Rerank ${simMetrics.rerankMs}ms`}
+                    className="bg-amber-400 transition-all duration-200"
+                  />
+                )}
+                <div
+                  style={{ width: `${(simMetrics.prefillMs / simMetrics.ttftUncachedMs) * 100}%` }}
+                  title={`LLM Prefill ${simMetrics.prefillMs}ms`}
+                  className="bg-indigo-400 transition-all duration-200"
+                />
               </div>
-            </div>
-            <div>
-              <div className="text-[11px] font-mono-data text-stone-400">Est. Monthly Spend</div>
-              <div className="font-mono-data text-2xl font-semibold text-amber-300 mt-0.5 tabular-nums">
-                ${simMetrics.monthlyCost.toLocaleString()}/mo
+              <div className="flex flex-wrap gap-x-3 gap-y-1 text-[10.5px] font-mono-data text-stone-300">
+                <span className="inline-flex items-center gap-1">
+                  <span className="w-2 h-2 rounded-full bg-sky-400" />
+                  Embed {simMetrics.embedMs}ms
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <span className="w-2 h-2 rounded-full bg-teal-400" />
+                  Vector {simMetrics.retrievalMs}ms
+                </span>
+                {simMetrics.rerankMs > 0 && (
+                  <span className="inline-flex items-center gap-1">
+                    <span className="w-2 h-2 rounded-full bg-amber-400" />
+                    Rerank {simMetrics.rerankMs}ms
+                  </span>
+                )}
+                <span className="inline-flex items-center gap-1">
+                  <span className="w-2 h-2 rounded-full bg-indigo-400" />
+                  Prefill {simMetrics.prefillMs}ms
+                </span>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 3D Flip Flashcards Grid */}
+      {/* 3D Flip Flashcards Grid with Category Filters */}
       <section className="space-y-4">
-        <div className="flex items-baseline justify-between gap-2">
-          <h2 className="font-display text-2xl font-semibold text-[var(--ink-primary)]">
-            Core GenAI, RAG, MCP & ML Concept Deck
-          </h2>
-          <span className="font-mono-data text-[12px] text-[var(--ink-muted)]">
-            Click any card to flip
-          </span>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="font-display text-2xl font-semibold text-[var(--ink-primary)]">
+              Core GenAI, RAG, MCP & ML Concept Deck
+            </h2>
+            <p className="text-[12px] font-mono-data text-[var(--ink-muted)] mt-0.5">
+              Click any card face to flip and check your production depth
+            </p>
+          </div>
+
+          <div className="flex flex-wrap gap-1.5">
+            {aiCategories.map((cat) => {
+              const active = selectedAiCategory === cat;
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setSelectedAiCategory(cat)}
+                  className={`btn-tactile px-2.5 py-1 rounded-[4px] text-[11.5px] font-medium border cursor-pointer ${
+                    active
+                      ? 'bg-[var(--bg-ink)] border-[var(--bg-ink)] text-[var(--ink-on-dark)]'
+                      : 'bg-[var(--bg-folio)] border-[var(--line-hairline)] text-[var(--ink-secondary)]'
+                  }`}
+                >
+                  {cat}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          {aiCards.map((card) => (
+          {filteredAiCards.map((card) => (
             <FlipCard
               key={card.id}
               card={card}
@@ -375,7 +467,9 @@ export function GenAiLabView({
                   <code>{quiz.snippet}</code>
                 </pre>
 
-                <p className="text-[13.5px] font-medium text-[var(--ink-primary)]">{quiz.question}</p>
+                <p className="text-[13.5px] font-medium text-[var(--ink-primary)]">
+                  <InlineCodeText text={quiz.question} />
+                </p>
 
                 <div className="space-y-2">
                   {quiz.options.map((opt, idx) => {
@@ -401,7 +495,7 @@ export function GenAiLabView({
                               : 'bg-[var(--bg-desk)] border-[var(--line-hairline)] hover:border-[var(--line-strong)]'
                         }`}
                       >
-                        {opt}
+                        <InlineCodeText text={opt} />
                       </button>
                     );
                   })}
@@ -420,7 +514,9 @@ export function GenAiLabView({
                     ) : (
                       <WarningCircle size={16} weight="fill" className="text-[var(--state-stretch)] shrink-0 mt-0.5" />
                     )}
-                    <span>{quiz.explanation}</span>
+                    <span>
+                      <InlineCodeText text={quiz.explanation} />
+                    </span>
                   </div>
                 )}
               </div>

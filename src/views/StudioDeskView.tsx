@@ -36,6 +36,7 @@ function getTodaySessionPlan(
   detail: string;
   room: StudioRoom;
   cta: string;
+  done: boolean;
 }> {
   const unsolvedDsa =
     DSA_PROBLEMS.find((p) => !state.solvedDsaIds.includes(p.id)) ?? DSA_PROBLEMS[0];
@@ -45,18 +46,20 @@ function getTodaySessionPlan(
   if (energy === 'low-tide') {
     return [
       {
-        title: `Speak "${lowestStory.title}" once aloud`,
+        title: `Speak ‘${lowestStory.title}’ once aloud`,
         duration: '8 min',
-        detail: 'Use the 90s pacing arc without editing; aim for calm opening metrics.',
+        detail: 'Use the Anchor Cues mode without reading script; aim for calm opening metrics.',
         room: 'stories',
         cta: 'Story Vault',
+        done: lowestStory.rehearsalCount > 0,
       },
       {
-        title: 'Flip 2 GenAI or MERN concept cards',
+        title: 'Run 1 Fundamentals Recall Sprint',
         duration: '7 min',
-        detail: 'Keep stack intuition warm with zero coding pressure.',
+        detail: 'Keep stack intuition sharp with rapid recall instead of passive reading.',
         room: state.activeRole === 'ai-lead' ? 'genai' : 'mern',
-        cta: state.activeRole === 'ai-lead' ? 'GenAI Lab' : 'MERN Lab',
+        cta: state.activeRole === 'ai-lead' ? 'GenAI & MCP' : 'MERN & Cloud',
+        done: state.masteredCardIds.length >= 2,
       },
     ];
   }
@@ -64,18 +67,20 @@ function getTodaySessionPlan(
   if (energy === 'deep') {
     return [
       {
-        title: `Solve "${unsolvedDsa.title}" with live tests`,
+        title: `Solve ‘${unsolvedDsa.title}’ with live tests`,
         duration: '20 min',
         detail: `${unsolvedDsa.pattern} (${unsolvedDsa.timeComplexity}) in the in-browser DSA Dojo.`,
         room: 'dsa',
-        cta: 'Open DSA Dojo',
+        cta: 'DSA Dojo',
+        done: state.solvedDsaIds.includes(unsolvedDsa.id),
       },
       {
-        title: 'Defend 10x Stress Mode in System Design',
+        title: 'Step packet hops & 10x Stress in System Design',
         duration: '15 min',
         detail: 'Walk through bottlenecks, capacity math, and ask Groq to probe you.',
         room: 'systems',
         cta: 'System Design',
+        done: state.reviewedChallengeIds.length >= 1,
       },
       {
         title: `Scored Groq Mock Loop (${ROLE_CALIBRATION[state.activeRole].shortTitle})`,
@@ -83,37 +88,51 @@ function getTodaySessionPlan(
         detail: 'Run a voice or written Bar Raiser exchange and save a 5-axis rubric score.',
         room: 'rehearsal',
         cta: 'Groq Stage',
+        done: state.evaluations.length > 0,
       },
     ];
   }
 
   return [
     {
-      title: `Solve "${unsolvedDsa.title}"`,
+      title: `Solve ‘${unsolvedDsa.title}’`,
       duration: '15 min',
       detail: `Pass all unit assertions for this ${unsolvedDsa.pattern} pattern.`,
       room: 'dsa',
-      cta: 'Open DSA Dojo',
+      cta: 'DSA Dojo',
+      done: state.solvedDsaIds.includes(unsolvedDsa.id),
     },
     {
       title:
         state.activeRole === 'ai-lead'
-          ? 'Tweak RAG Latency Simulator + 2 AI cards'
-          : 'Clear 1 Bug Quiz + 2 Stack Cards',
+          ? 'Tune RAG Latency Waterfall + 2 AI cards'
+          : 'Clear Event Loop Stepper + 2 Stack Cards',
       duration: '10 min',
       detail: 'Keep Node.js, React, SQL, and RAG production intuition sharp.',
       room: state.activeRole === 'ai-lead' ? 'genai' : 'mern',
-      cta: state.activeRole === 'ai-lead' ? 'GenAI Lab' : 'MERN Lab',
+      cta: state.activeRole === 'ai-lead' ? 'GenAI & MCP' : 'MERN & Cloud',
+      done: state.solvedQuizIds.length >= 1 && state.masteredCardIds.length >= 2,
     },
     {
-      title: `Tighten "${lowestStory.title}"`,
+      title: `Tighten ‘${lowestStory.title}’`,
       duration: '10 min',
-      detail: 'Trim intro background and deliver your personal decision inside 20 seconds.',
+      detail: 'Practice Anchor Cues mode and deliver your personal call inside 20 seconds.',
       room: 'stories',
       cta: 'Story Vault',
+      done: lowestStory.rehearsalCount > 0,
     },
   ];
 }
+
+const ROLE_TARGETS: Record<
+  StudioState['activeRole'],
+  { dsa: number; systems: number; genai: number; mern: number; stories: number }
+> = {
+  em: { dsa: 72, systems: 86, genai: 76, mern: 82, stories: 95 },
+  'tech-lead': { dsa: 88, systems: 92, genai: 80, mern: 92, stories: 85 },
+  'ai-lead': { dsa: 78, systems: 88, genai: 96, mern: 82, stories: 86 },
+  architect: { dsa: 80, systems: 96, genai: 86, mern: 90, stories: 88 },
+};
 
 export function StudioDeskView({
   state,
@@ -124,12 +143,14 @@ export function StudioDeskView({
   const shouldReduceMotion = useReducedMotion();
   const [activeChapterId, setActiveChapterId] = useState(CAREER_CHAPTERS[2].id);
   const [endorsementIdx, setEndorsementIdx] = useState(0);
+  const [checkedAnchors, setCheckedAnchors] = useState<string[]>([]);
 
   const roleMeta = ROLE_CALIBRATION[state.activeRole];
   const todayPlan = getTodaySessionPlan(state.energyMode, state);
   const activeChapter =
     CAREER_CHAPTERS.find((c) => c.id === activeChapterId) ?? CAREER_CHAPTERS[2];
   const endorsement = PRAWAL_IDENTITY.peerEndorsements[endorsementIdx];
+  const roleTarget = ROLE_TARGETS[state.activeRole];
 
   const axes: ConstellationAxis[] = useMemo(() => {
     const aiCardsTotal = TECH_FLASHCARDS.filter((c) => c.track === 'genai').length;
@@ -182,6 +203,7 @@ export function StudioDeskView({
         shortLabel: 'DSA',
         foundationScore: 76,
         practiceScore: dsaPct,
+        targetScore: roleTarget.dsa,
         detail: `${state.solvedDsaIds.length}/${DSA_PROBLEMS.length} patterns passed`,
       },
       {
@@ -190,6 +212,7 @@ export function StudioDeskView({
         shortLabel: 'Systems',
         foundationScore: 90,
         practiceScore: systemsPct,
+        targetScore: roleTarget.systems,
         detail: `${state.reviewedChallengeIds.length}/5 PR & scale audits`,
       },
       {
@@ -198,6 +221,7 @@ export function StudioDeskView({
         shortLabel: 'GenAI',
         foundationScore: 86,
         practiceScore: aiPct,
+        targetScore: roleTarget.genai,
         detail: `${aiMastered}/${aiCardsTotal} concepts mastered`,
       },
       {
@@ -206,6 +230,7 @@ export function StudioDeskView({
         shortLabel: 'MERN',
         foundationScore: 92,
         practiceScore: mernPct,
+        targetScore: roleTarget.mern,
         detail: `${mernMastered}/${mernCardsTotal} internals mastered`,
       },
       {
@@ -214,10 +239,14 @@ export function StudioDeskView({
         shortLabel: 'EM / Stories',
         foundationScore: 90,
         practiceScore: storyPct,
+        targetScore: roleTarget.stories,
         detail: `Avg confidence ${avgStoryConf.toFixed(1)}/5`,
       },
     ];
-  }, [state]);
+  }, [state, roleTarget]);
+
+  const hookWords = state.narrativeDraft.hook.trim().split(/\s+/).filter(Boolean).length;
+  const hookSeconds = Math.round((hookWords / 140) * 60);
 
   return (
     <div className="space-y-10">
@@ -297,12 +326,16 @@ export function StudioDeskView({
               Click any pillar
             </span>
           </div>
-          <ConstellationRadar axes={axes} onSelectRoom={onSelectRoom} />
+          <ConstellationRadar
+            axes={axes}
+            roleLabel={`${roleMeta.shortTitle} Bar`}
+            onSelectRoom={onSelectRoom}
+          />
         </div>
       </section>
 
       {/* Today's Ruled Calm Session Itinerary */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start border-b border-[var(--line-hairline)] pb-10">
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start border-b border-[var(--line-hairline)] pb-8">
         <div className="lg:col-span-4 space-y-2">
           <h2 className="font-display text-2xl font-semibold text-[var(--ink-primary)]">
             Today’s Calm Practice
@@ -323,6 +356,12 @@ export function StudioDeskView({
                   <span>0{index + 1}</span>
                   <span>·</span>
                   <span>{step.duration}</span>
+                  {step.done && (
+                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[3px] bg-[var(--state-verified-soft)] text-[var(--state-verified)] font-semibold">
+                      <CheckCircle size={11} weight="fill" />
+                      <span>Progressed</span>
+                    </span>
+                  )}
                 </div>
                 <h3 className="font-display text-[17px] font-semibold text-[var(--ink-primary)]">
                   {step.title}
@@ -399,24 +438,46 @@ export function StudioDeskView({
             <p className="text-[13.5px] text-[var(--ink-secondary)] leading-relaxed">
               {activeChapter.summary}
             </p>
-            <div className="p-3 rounded-[5px] bg-[var(--accent-cobalt-soft)] border border-[var(--accent-cobalt)]/20">
-              <div className="text-[11px] font-mono-data font-semibold text-[var(--accent-cobalt)]">
-                Spoken Soundbite
+            <div className="p-3 rounded-[5px] bg-[var(--accent-cobalt-soft)] border border-[var(--accent-cobalt)]/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div className="text-[11px] font-mono-data font-semibold text-[var(--accent-cobalt)]">
+                  Spoken Soundbite
+                </div>
+                <p className="text-[13.5px] text-[var(--ink-primary)] mt-1">
+                  “{activeChapter.interviewSoundbite}”
+                </p>
               </div>
-              <p className="text-[13.5px] text-[var(--ink-primary)] mt-1">
-                “{activeChapter.interviewSoundbite}”
-              </p>
+              <button
+                type="button"
+                onClick={() =>
+                  onUpdateNarrative({
+                    hook: activeChapter.interviewSoundbite,
+                  })
+                }
+                className="btn-tactile px-2.5 py-1.5 rounded-[4px] text-[11.5px] font-medium bg-[var(--bg-folio)] border border-[var(--accent-cobalt)]/30 text-[var(--accent-cobalt)] hover:bg-[var(--accent-cobalt)] hover:text-white shrink-0 cursor-pointer"
+              >
+                Seed Intro With This Beat
+              </button>
             </div>
           </motion.div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label
-                htmlFor="desk-intro-hook"
-                className="block text-[12px] font-semibold text-[var(--ink-primary)] mb-1.5"
-              >
-                Your Editable 60s Intro Hook
-              </label>
+              <div className="flex items-center justify-between gap-2 mb-1.5">
+                <label
+                  htmlFor="desk-intro-hook"
+                  className="text-[12px] font-semibold text-[var(--ink-primary)]"
+                >
+                  Your 60s Intro Hook
+                </label>
+                <span
+                  className={`font-mono-data text-[10.5px] ${
+                    hookSeconds <= 65 ? 'text-[var(--state-verified)]' : 'text-[var(--state-stretch)]'
+                  }`}
+                >
+                  {hookWords}w · ~{hookSeconds}s spoken
+                </span>
+              </div>
               <textarea
                 id="desk-intro-hook"
                 rows={4}
@@ -445,24 +506,46 @@ export function StudioDeskView({
 
         <div className="lg:col-span-5 folio-surface p-5 sm:p-6 space-y-5">
           <div className="space-y-2.5">
-            <h3 className="font-display text-[17px] font-semibold text-[var(--ink-primary)]">
-              Five Anchors Against Imposter Syndrome
-            </h3>
-            <ul className="space-y-2.5">
-              {TEN_YEAR_TENURE_GUIDE.fiveMustHitPoints.map((pt) => (
-                <li
-                  key={pt}
-                  className="flex items-start gap-2 text-[13px] text-[var(--ink-secondary)]"
-                >
-                  <CheckCircle
-                    size={16}
-                    weight="fill"
-                    className="text-[var(--state-verified)] shrink-0 mt-0.5"
-                  />
-                  <span>{pt}</span>
-                </li>
-              ))}
-            </ul>
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="font-display text-[17px] font-semibold text-[var(--ink-primary)]">
+                Five Anchors Against Imposter Syndrome
+              </h3>
+              <span className="font-mono-data text-[11px] text-[var(--ink-muted)]">
+                {checkedAnchors.length}/{TEN_YEAR_TENURE_GUIDE.fiveMustHitPoints.length} internalized
+              </span>
+            </div>
+            <div className="space-y-2">
+              {TEN_YEAR_TENURE_GUIDE.fiveMustHitPoints.map((pt) => {
+                const checked = checkedAnchors.includes(pt);
+                return (
+                  <button
+                    key={pt}
+                    type="button"
+                    onClick={() =>
+                      setCheckedAnchors((prev) =>
+                        prev.includes(pt) ? prev.filter((item) => item !== pt) : [...prev, pt],
+                      )
+                    }
+                    className={`w-full text-left p-2.5 rounded-[5px] border flex items-start gap-2.5 text-[12.5px] cursor-pointer transition-colors ${
+                      checked
+                        ? 'bg-[var(--state-verified-soft)] border-[var(--state-verified)]/30 text-[var(--ink-primary)]'
+                        : 'bg-[var(--bg-desk)] border-[var(--line-hairline)] text-[var(--ink-secondary)] hover:border-[var(--line-strong)]'
+                    }`}
+                  >
+                    <CheckCircle
+                      size={15}
+                      weight={checked ? 'fill' : 'regular'}
+                      className={
+                        checked
+                          ? 'text-[var(--state-verified)] shrink-0 mt-0.5'
+                          : 'text-[var(--ink-muted)] shrink-0 mt-0.5'
+                      }
+                    />
+                    <span>{pt}</span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           <div className="p-4 rounded-[5px] bg-[var(--bg-ink)] text-[var(--ink-on-dark)] space-y-2.5">

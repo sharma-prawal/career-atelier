@@ -8,6 +8,7 @@ import {
   Graph,
   Sparkle,
 } from '@phosphor-icons/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useEffect, useMemo, useState } from 'react';
 import { BlueprintCanvas } from '../components/BlueprintCanvas';
 import { FundamentalsSheet } from '../components/FundamentalsSheet';
@@ -39,6 +40,7 @@ export function SystemsLabView({
   onSaveChallengeNote,
   onLaunchRehearsal,
 }: SystemsLabViewProps) {
+  const shouldReduceMotion = useReducedMotion();
   const [subTab, setSubTab] = useState<'blueprints' | 'estimator' | 'practical' | 'fundamentals'>(
     'blueprints',
   );
@@ -91,25 +93,25 @@ export function SystemsLabView({
   };
 
   return (
-    <div className="space-y-6">
-      <div className="border-b border-[var(--line-hairline)] pb-5 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-        <div className="space-y-1.5">
+    <div className="space-y-5">
+      <div className="border-b border-[var(--line-hairline)] pb-4 flex flex-col lg:flex-row lg:items-end justify-between gap-3">
+        <div className="space-y-1">
           <div className="font-mono-data text-[11.5px] text-[var(--accent-cobalt)] font-semibold">
             System Design & Architecture Studio
           </div>
-          <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[var(--ink-primary)]">
+          <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[var(--ink-primary)]">
             Whiteboard Topologies, Capacity Math & PR Audits
           </h1>
-          <p className="text-[14.5px] text-[var(--ink-secondary)] max-w-[68ch]">
-            Inspect interactive diagrams from your production work alongside Tier-1 distributed loops, test live scale math, and spot senior concurrency bugs.
+          <p className="text-[13.5px] text-[var(--ink-secondary)] max-w-[68ch]">
+            Step live request packets through your production architectures, toggle 10x stress bursts, and test capacity math.
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-1 border border-[var(--line-hairline)] rounded-[5px] p-1 bg-[var(--bg-recess)]">
+        <div className="flex flex-wrap lg:flex-nowrap gap-1 border border-[var(--line-hairline)] rounded-[5px] p-1 bg-[var(--bg-recess)] shrink-0">
           {(
             [
               { id: 'blueprints', label: `Blueprints (${ARCHITECTURE_BLUEPRINTS.length})`, icon: Graph },
-              { id: 'estimator', label: 'Capacity Estimator', icon: Gauge },
+              { id: 'estimator', label: 'Capacity Math', icon: Gauge },
               { id: 'practical', label: `PR Audits (${PRACTICAL_CHALLENGES.length})`, icon: Code },
               { id: 'fundamentals', label: `Fundamentals (${sysFundamentals.length})`, icon: BookOpen },
             ] as const
@@ -121,13 +123,13 @@ export function SystemsLabView({
                 key={tab.id}
                 type="button"
                 onClick={() => setSubTab(tab.id)}
-                className={`btn-tactile px-3 py-1.5 rounded-[4px] text-[12.5px] font-medium flex items-center gap-1.5 cursor-pointer ${
+                className={`btn-tactile px-2.5 py-1.5 rounded-[4px] text-[12px] font-medium flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
                   active
                     ? 'bg-[var(--bg-folio)] text-[var(--accent-cobalt)] border border-[var(--line-hairline)]'
                     : 'text-[var(--ink-secondary)]'
                 }`}
               >
-                <Icon size={15} weight={active ? 'fill' : 'regular'} />
+                <Icon size={14} weight={active ? 'fill' : 'regular'} />
                 <span>{tab.label}</span>
               </button>
             );
@@ -136,8 +138,8 @@ export function SystemsLabView({
       </div>
 
       {subTab === 'blueprints' && (
-        <div className="space-y-5">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+        <div className="space-y-4">
+          <div className="flex flex-wrap gap-2">
             {ARCHITECTURE_BLUEPRINTS.map((bp) => {
               const selected = bp.id === activeBlueprint.id;
               const matchesActiveRole = bp.roles.includes(activeRole);
@@ -146,21 +148,18 @@ export function SystemsLabView({
                   key={bp.id}
                   type="button"
                   onClick={() => onSelectBlueprint(bp.id)}
-                  className={`btn-tactile text-left p-3.5 rounded-[6px] border cursor-pointer transition-colors ${
+                  className={`btn-tactile text-left px-3 py-2 rounded-[5px] border cursor-pointer transition-colors inline-flex items-center gap-2 ${
                     selected
-                      ? 'bg-[var(--accent-cobalt-soft)] border-[var(--accent-cobalt)]'
-                      : 'bg-[var(--bg-folio)] border-[var(--line-hairline)] hover:border-[var(--line-strong)]'
+                      ? 'bg-[var(--accent-cobalt-soft)] border-[var(--accent-cobalt)] text-[var(--ink-primary)]'
+                      : 'bg-[var(--bg-folio)] border-[var(--line-hairline)] text-[var(--ink-secondary)] hover:border-[var(--line-strong)]'
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-2 text-[11px] font-mono-data">
-                    <span className="text-[var(--ink-muted)]">{bp.origin}</span>
-                    {matchesActiveRole && (
-                      <span className="text-[var(--state-verified)] font-semibold">Track Fit</span>
-                    )}
-                  </div>
-                  <div className="font-display text-[15px] font-semibold text-[var(--ink-primary)] mt-1 leading-snug">
+                  <span className="font-display text-[13px] font-semibold text-[var(--ink-primary)]">
                     {bp.title}
-                  </div>
+                  </span>
+                  {matchesActiveRole && (
+                    <span className="w-1.5 h-1.5 rounded-full bg-[var(--state-verified)] shrink-0" title="Strong Track Fit" />
+                  )}
                 </button>
               );
             })}
@@ -216,13 +215,40 @@ export function SystemsLabView({
 
       {subTab === 'estimator' && (
         <div className="folio-surface p-6 space-y-6">
-          <div>
-            <h2 className="font-display text-2xl font-semibold text-[var(--ink-primary)]">
-              Back-of-the-Envelope Scale & Capacity Sandbox
-            </h2>
-            <p className="text-[13.5px] text-[var(--ink-secondary)] mt-1 max-w-[65ch]">
-              Big Tech system design interviews expect fluent ballpark math in the first 5 minutes (<code className="font-mono-data">86,400 sec/day ≈ 100K</code>, <code className="font-mono-data">Peak = 3–5x Avg</code>). Practice feeling how scale changes storage and Redis RAM.
-            </p>
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <h2 className="font-display text-2xl font-semibold text-[var(--ink-primary)]">
+                Back-of-the-Envelope Scale & Capacity Sandbox
+              </h2>
+              <p className="text-[13.5px] text-[var(--ink-secondary)] mt-1 max-w-[65ch]">
+                Interview rule of thumb: <code className="font-mono-data">86,400 sec/day ≈ 100K</code>, <code className="font-mono-data">1M/day ≈ 12 QPS avg</code>. Load a real preset or drag knobs below.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap gap-1.5">
+              {(
+                [
+                  { label: '160K ACH Banking', events: 1, mult: 12, kb: 4, rep: 3, cache: 25 },
+                  { label: '90-Connector Refinery', events: 35, mult: 4, kb: 6, rep: 3, cache: 15 },
+                  { label: 'Global High-Scale', events: 400, mult: 5, kb: 2, rep: 3, cache: 20 },
+                ] as const
+              ).map((preset) => (
+                <button
+                  key={preset.label}
+                  type="button"
+                  onClick={() => {
+                    setDailyEventsM(preset.events);
+                    setPeakMultiplier(preset.mult);
+                    setPayloadKb(preset.kb);
+                    setReplication(preset.rep);
+                    setCachePct(preset.cache);
+                  }}
+                  className="btn-tactile px-2.5 py-1 rounded-[4px] text-[11.5px] font-medium border border-[var(--line-hairline)] bg-[var(--bg-desk)] text-[var(--ink-secondary)] hover:border-[var(--accent-cobalt)] hover:text-[var(--accent-cobalt)] cursor-pointer"
+                >
+                  {preset.label}
+                </button>
+              ))}
+            </div>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
@@ -469,30 +495,40 @@ export function SystemsLabView({
               </button>
             </div>
 
-            {isRubricRevealed && (
-              <div className="p-4 rounded-[5px] bg-[var(--bg-recess)] border border-[var(--line-hairline)] space-y-3">
-                <div>
-                  <div className="text-[12.5px] font-semibold text-[var(--state-stretch)] mb-1.5">
-                    Issues & Edge Cases to Catch
+            <AnimatePresence initial={false}>
+              {isRubricRevealed && (
+                <motion.div
+                  initial={shouldReduceMotion ? false : { opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: 'auto' }}
+                  exit={shouldReduceMotion ? undefined : { opacity: 0, height: 0 }}
+                  transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
+                  className="overflow-hidden"
+                >
+                  <div className="p-4 rounded-[5px] bg-[var(--bg-recess)] border border-[var(--line-hairline)] space-y-3">
+                    <div>
+                      <div className="text-[12.5px] font-semibold text-[var(--state-stretch)] mb-1.5">
+                        Issues & Edge Cases to Catch
+                      </div>
+                      <ul className="space-y-1 text-[13px] text-[var(--ink-primary)] list-disc pl-5">
+                        {activeChallenge.hiddenIssues.map((issue) => (
+                          <li key={issue}>{issue}</li>
+                        ))}
+                      </ul>
+                    </div>
+                    <div className="pt-2 border-t border-[var(--line-hairline)]">
+                      <div className="text-[12.5px] font-semibold text-[var(--state-verified)] mb-1.5">
+                        Senior Takeaways
+                      </div>
+                      <ul className="space-y-1 text-[13px] text-[var(--ink-secondary)] list-disc pl-5">
+                        {activeChallenge.idealTakeaways.map((takeaway) => (
+                          <li key={takeaway}>{takeaway}</li>
+                        ))}
+                      </ul>
+                    </div>
                   </div>
-                  <ul className="space-y-1 text-[13px] text-[var(--ink-primary)] list-disc pl-5">
-                    {activeChallenge.hiddenIssues.map((issue) => (
-                      <li key={issue}>{issue}</li>
-                    ))}
-                  </ul>
-                </div>
-                <div className="pt-2 border-t border-[var(--line-hairline)]">
-                  <div className="text-[12.5px] font-semibold text-[var(--state-verified)] mb-1.5">
-                    Senior Takeaways
-                  </div>
-                  <ul className="space-y-1 text-[13px] text-[var(--ink-secondary)] list-disc pl-5">
-                    {activeChallenge.idealTakeaways.map((takeaway) => (
-                      <li key={takeaway}>{takeaway}</li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            )}
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
         </div>
       )}

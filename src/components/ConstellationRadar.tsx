@@ -7,11 +7,13 @@ export interface ConstellationAxis {
   shortLabel: string;
   foundationScore: number; // 0-100 career proof
   practiceScore: number; // 0-100 live studio fluency
+  targetScore?: number; // 0-100 active role bar
   detail: string;
 }
 
 interface ConstellationRadarProps {
   axes: ConstellationAxis[];
+  roleLabel?: string;
   onSelectRoom: (room: StudioRoom) => void;
 }
 
@@ -27,7 +29,11 @@ function polarToCartesian(angleDeg: number, radius: number) {
   };
 }
 
-export function ConstellationRadar({ axes, onSelectRoom }: ConstellationRadarProps) {
+export function ConstellationRadar({
+  axes,
+  roleLabel = 'Target Bar',
+  onSelectRoom,
+}: ConstellationRadarProps) {
   const shouldReduceMotion = useReducedMotion();
   const count = axes.length;
   const step = 360 / count;
@@ -40,8 +46,16 @@ export function ConstellationRadar({ axes, onSelectRoom }: ConstellationRadarPro
       })
       .join(' ');
 
-  const foundationPoints = buildPolygonPoints(axes.map((a) => a.foundationScore));
-  const practicePoints = buildPolygonPoints(axes.map((a) => a.practiceScore));
+  const buildPathD = (values: number[]) =>
+    values
+      .map((val, i) => {
+        const pt = polarToCartesian(i * step, (Math.max(12, Math.min(100, val)) / 100) * MAX_R);
+        return `${i === 0 ? 'M' : 'L'} ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`;
+      })
+      .join(' ') + ' Z';
+
+  const targetPath = buildPathD(axes.map((a) => a.targetScore ?? a.foundationScore));
+  const practicePath = buildPathD(axes.map((a) => a.practiceScore));
 
   return (
     <div className="space-y-4">
@@ -74,22 +88,23 @@ export function ConstellationRadar({ axes, onSelectRoom }: ConstellationRadarPro
             );
           })}
 
-          {/* Career Foundation Envelope (Dashed) */}
-          <polygon
-            points={foundationPoints}
+          {/* Active Role Target Bar (Morphs smoothly on role switch) */}
+          <motion.path
+            d={targetPath}
+            animate={shouldReduceMotion ? undefined : { d: targetPath }}
+            transition={{ duration: 0.42, ease: [0.23, 1, 0.32, 1] }}
             fill="rgba(20, 21, 23, 0.04)"
-            stroke="rgba(20, 21, 23, 0.45)"
-            strokeWidth="1.4"
+            stroke="rgba(20, 21, 23, 0.48)"
+            strokeWidth="1.5"
             strokeDasharray="4 4"
           />
 
           {/* Live Interview Fluency Polygon */}
-          <motion.polygon
-            initial={shouldReduceMotion ? false : { opacity: 0.2, scale: 0.92 }}
-            animate={{ opacity: 1, scale: 1 }}
+          <motion.path
+            initial={shouldReduceMotion ? false : { opacity: 0.2, d: practicePath }}
+            animate={{ opacity: 1, d: practicePath }}
             transition={{ duration: 0.45, ease: [0.23, 1, 0.32, 1] }}
-            style={{ transformOrigin: `${CX}px ${CY}px` }}
-            points={practicePoints}
+            d={practicePath}
             fill="rgba(21, 57, 199, 0.14)"
             stroke="#1539c7"
             strokeWidth="2"
@@ -147,7 +162,7 @@ export function ConstellationRadar({ axes, onSelectRoom }: ConstellationRadarPro
       <div className="flex items-center justify-center gap-5 text-[11.5px] text-[var(--ink-secondary)]">
         <span className="inline-flex items-center gap-1.5">
           <span className="w-3.5 h-0.5 border-t border-dashed border-[var(--ink-primary)]" />
-          <span>10-Yr Foundation</span>
+          <span>{roleLabel}</span>
         </span>
         <span className="inline-flex items-center gap-1.5">
           <span className="w-3 h-2 bg-[var(--accent-cobalt-soft)] border border-[var(--accent-cobalt)]" />

@@ -190,7 +190,11 @@ export function ConfidenceMetronome({
     <div className="folio-recess p-3.5 space-y-2.5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="relative flex items-center justify-center shrink-0">
+          <div
+            className={`relative flex items-center justify-center shrink-0 ${
+              running || recording ? 'metronome-live-pulse' : ''
+            }`}
+          >
             <svg width={compact ? 54 : 66} height={compact ? 54 : 66} className="-rotate-90">
               <circle
                 cx={compact ? 27 : 33}

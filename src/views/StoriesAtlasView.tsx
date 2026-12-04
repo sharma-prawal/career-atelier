@@ -77,6 +77,7 @@ export function StoriesAtlasView({
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedStoryId, setSelectedStoryId] = useState(state.stories[0]?.id ?? '');
   const [detailTab, setDetailTab] = useState<'pitch' | 'star' | 'probes'>('pitch');
+  const [pitchMode, setPitchMode] = useState<'cues' | 'blind' | 'full'>('cues');
   const [showAddForm, setShowAddForm] = useState(false);
   const [newTitle, setNewTitle] = useState('');
   const [newProject, setNewProject] = useState('');
@@ -176,25 +177,25 @@ export function StoriesAtlasView({
 
   return (
     <div className="space-y-6">
-      <div className="border-b border-[var(--line-hairline)] pb-5 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-        <div className="space-y-1.5">
+      <div className="border-b border-[var(--line-hairline)] pb-4 flex flex-col lg:flex-row lg:items-end justify-between gap-3">
+        <div className="space-y-1">
           <div className="font-mono-data text-[11.5px] text-[var(--accent-cobalt)] font-semibold">
             Behavioral Mastery, 12-Week Plan & Target Companies
           </div>
-          <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[var(--ink-primary)]">
+          <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[var(--ink-primary)]">
             Stories, Roadmaps & Company Dossiers
           </h1>
-          <p className="text-[14.5px] text-[var(--ink-secondary)] max-w-[68ch]">
-            Practice STAR+L narratives from your actual projects, walk the 12-week calm roadmap across DSA, Systems, GenAI, and MERN, and inspect company loop expectations.
+          <p className="text-[13.5px] text-[var(--ink-secondary)] max-w-[68ch]">
+            Practice from Anchor Cues or Blind 90s Mic mode instead of reading scripts, walk your 12-week atlas, and test target company prompts.
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-1 border border-[var(--line-hairline)] rounded-[5px] p-1 bg-[var(--bg-recess)]">
+        <div className="flex flex-wrap lg:flex-nowrap gap-1 border border-[var(--line-hairline)] rounded-[5px] p-1 bg-[var(--bg-recess)] shrink-0">
           {(
             [
-              { id: 'stories', label: `Story Vault (${state.stories.length})`, icon: Feather },
-              { id: 'roadmap', label: `12-Week Plan (${roadmapPct}%)`, icon: MapTrifold },
-              { id: 'companies', label: `Company Loops (${COMPANY_LOOPS.length})`, icon: Buildings },
+              { id: 'stories', label: `Stories (${state.stories.length})`, icon: Feather },
+              { id: 'roadmap', label: `12-Wk (${roadmapPct}%)`, icon: MapTrifold },
+              { id: 'companies', label: `Companies (${COMPANY_LOOPS.length})`, icon: Buildings },
               { id: 'journal', label: `Journal (${state.evaluations.length})`, icon: TrendUp },
               { id: 'fundamentals', label: `EM Basics (${emFundamentals.length})`, icon: BookOpen },
             ] as const
@@ -206,13 +207,13 @@ export function StoriesAtlasView({
                 key={tab.id}
                 type="button"
                 onClick={() => setSubView(tab.id)}
-                className={`btn-tactile px-3 py-1.5 rounded-[4px] text-[12.5px] font-medium flex items-center gap-1.5 cursor-pointer ${
+                className={`btn-tactile px-2.5 py-1.5 rounded-[4px] text-[12px] font-medium flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
                   active
                     ? 'bg-[var(--bg-folio)] text-[var(--accent-cobalt)] border border-[var(--line-hairline)]'
                     : 'text-[var(--ink-secondary)]'
                 }`}
               >
-                <Icon size={15} weight={active ? 'fill' : 'regular'} />
+                <Icon size={14} weight={active ? 'fill' : 'regular'} />
                 <span>{tab.label}</span>
               </button>
             );
@@ -417,13 +418,93 @@ export function StoriesAtlasView({
                 </div>
 
                 {detailTab === 'pitch' && (
-                  <div className="p-4 rounded-[5px] bg-[var(--accent-cobalt-soft)] border border-[var(--accent-cobalt)]/20">
-                    <div className="font-mono-data text-[11px] font-semibold text-[var(--accent-cobalt)] mb-1">
-                      Spoken Model Hook
+                  <div className="p-4 rounded-[5px] bg-[var(--accent-cobalt-soft)] border border-[var(--accent-cobalt)]/20 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="font-mono-data text-[11px] font-semibold text-[var(--accent-cobalt)]">
+                        {pitchMode === 'cues'
+                          ? 'Anti-Script Mode · Speak Naturally From Cues'
+                          : pitchMode === 'blind'
+                            ? 'Blind 90s Mic · Metrics Only (Speak Cold)'
+                            : 'Full Spoken Reference Hook'}
+                      </div>
+                      <div className="flex gap-1 rounded-[4px] border border-[var(--accent-cobalt)]/25 bg-[var(--bg-folio)] p-0.5">
+                        {(
+                          [
+                            { id: 'cues', label: 'Anchor Cues' },
+                            { id: 'blind', label: 'Blind 90s' },
+                            { id: 'full', label: 'Full Script' },
+                          ] as const
+                        ).map((mode) => (
+                          <button
+                            key={mode.id}
+                            type="button"
+                            onClick={() => setPitchMode(mode.id)}
+                            className={`px-2 py-0.5 rounded-[3px] text-[11px] font-medium cursor-pointer transition-colors ${
+                              pitchMode === mode.id
+                                ? 'bg-[var(--accent-cobalt)] text-white'
+                                : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+                            }`}
+                          >
+                            {mode.label}
+                          </button>
+                        ))}
+                      </div>
                     </div>
-                    <p className="text-[14px] text-[var(--ink-primary)] leading-relaxed">
-                      {activeStory.executivePitch90s}
-                    </p>
+
+                    {pitchMode === 'cues' && (
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[12.5px]">
+                        <div className="p-2.5 rounded-[4px] bg-[var(--bg-folio)] border border-[var(--line-hairline)]">
+                          <div className="font-mono-data text-[10px] font-semibold text-[var(--accent-cobalt)] uppercase">
+                            1. Open With Stakes
+                          </div>
+                          <p className="text-[var(--ink-primary)] mt-1 leading-snug">
+                            {activeStory.sourceProject}: {activeStory.task}
+                          </p>
+                        </div>
+                        <div className="p-2.5 rounded-[4px] bg-[var(--bg-folio)] border border-[var(--line-hairline)]">
+                          <div className="font-mono-data text-[10px] font-semibold text-[var(--state-verified)] uppercase">
+                            2. Proof Metrics
+                          </div>
+                          <ul className="mt-1 space-y-0.5 font-mono-data text-[11.5px] text-[var(--ink-primary)]">
+                            {activeStory.metrics.map((metric) => (
+                              <li key={metric}>· {metric}</li>
+                            ))}
+                          </ul>
+                        </div>
+                        <div className="p-2.5 rounded-[4px] bg-[var(--bg-folio)] border border-[var(--line-hairline)]">
+                          <div className="font-mono-data text-[10px] font-semibold text-[var(--state-stretch)] uppercase">
+                            3. Land Leadership Lesson
+                          </div>
+                          <p className="text-[var(--ink-primary)] mt-1 leading-snug">
+                            {activeStory.leadershipLesson}
+                          </p>
+                        </div>
+                      </div>
+                    )}
+
+                    {pitchMode === 'blind' && (
+                      <div className="p-3.5 rounded-[4px] bg-[var(--bg-folio)] border border-dashed border-[var(--accent-cobalt)]/40 text-center space-y-2">
+                        <div className="text-[12.5px] font-medium text-[var(--ink-secondary)]">
+                          Prose hidden: hit Speak Answer below and weave these proof numbers naturally:
+                        </div>
+                        <div className="flex flex-wrap justify-center gap-2">
+                          {activeStory.metrics.map((metric) => (
+                            <span
+                              key={metric}
+                              className="px-2.5 py-1 rounded-[4px] bg-[var(--bg-ink)] text-[var(--ink-on-dark)] font-mono-data text-[11.5px] font-semibold"
+                            >
+                              {metric}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {pitchMode === 'full' && (
+                      <p className="text-[14px] text-[var(--ink-primary)] leading-relaxed">
+                        {activeStory.executivePitch90s}
+                      </p>
+                    )}
                   </div>
                 )}
 
@@ -558,6 +639,25 @@ export function StoriesAtlasView({
 
       {subView === 'roadmap' && (
         <div className="space-y-5">
+          <div className="folio-surface p-4 flex flex-wrap items-center justify-between gap-4">
+            <div className="space-y-1 flex-1 min-w-[220px]">
+              <div className="flex items-center justify-between text-[12px] font-mono-data">
+                <span className="font-semibold text-[var(--ink-primary)]">
+                  12-Week Readiness Progress
+                </span>
+                <span className="text-[var(--accent-cobalt)] font-semibold">
+                  {state.completedTaskIds.length}/{totalTasks} milestones ({roadmapPct}%)
+                </span>
+              </div>
+              <div className="h-2 rounded-full bg-[var(--bg-recess)] overflow-hidden">
+                <div
+                  style={{ width: `${roadmapPct}%` }}
+                  className="h-full bg-[var(--accent-cobalt)] transition-all duration-300"
+                />
+              </div>
+            </div>
+          </div>
+
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             {(
               [

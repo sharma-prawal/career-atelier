@@ -3,6 +3,7 @@ import {
   ChartBar,
   CheckCircle,
   PaperPlaneTilt,
+  Shuffle,
   Sparkle,
   SpeakerHigh,
   SpeakerSlash,
@@ -417,7 +418,7 @@ export function GroqBuddyView({
       <div className={compactDrawer ? '' : 'lg:col-span-8'}>
         <div
           className={`folio-surface flex flex-col overflow-hidden ${
-            compactDrawer ? 'min-h-[460px]' : 'min-h-[600px]'
+            compactDrawer ? 'min-h-[430px]' : 'min-h-[500px]'
           }`}
         >
           <div className="px-4 sm:px-5 py-3 border-b border-[var(--line-hairline)] flex flex-wrap items-center justify-between gap-2 bg-[var(--bg-folio)]">
@@ -456,23 +457,45 @@ export function GroqBuddyView({
             </div>
           </div>
 
-          <div className="px-4 py-2 bg-[var(--bg-desk)] border-b border-[var(--line-hairline)] flex flex-wrap gap-1.5">
-            {personaSpec.starterPrompts.map((prompt) => (
+          <div className="px-4 py-2.5 bg-[var(--bg-desk)] border-b border-[var(--line-hairline)] space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-mono-data text-[10.5px] uppercase tracking-[0.05em] text-[var(--ink-muted)]">
+                Quick Drill Starters
+              </span>
               <button
-                key={prompt}
                 type="button"
-                onClick={() => handleSendMessage(prompt)}
                 disabled={isStreaming}
-                className="btn-tactile text-left px-2.5 py-1 rounded-[4px] text-[11.5px] bg-[var(--bg-folio)] border border-[var(--line-hairline)] text-[var(--ink-secondary)] hover:border-[var(--accent-cobalt)] hover:text-[var(--accent-cobalt)] cursor-pointer"
+                onClick={() => {
+                  const random =
+                    personaSpec.starterPrompts[
+                      Math.floor(Math.random() * personaSpec.starterPrompts.length)
+                    ];
+                  if (random) handleSendMessage(random);
+                }}
+                className="btn-tactile px-2 py-0.5 rounded-[4px] text-[11px] font-medium bg-[var(--accent-cobalt-soft)] text-[var(--accent-cobalt)] inline-flex items-center gap-1 cursor-pointer"
               >
-                {prompt}
+                <Shuffle size={12} />
+                <span>Warmup Roulette</span>
               </button>
-            ))}
+            </div>
+            <div className={compactDrawer ? 'flex flex-wrap gap-1.5' : 'grid grid-cols-1 sm:grid-cols-2 gap-1.5'}>
+              {personaSpec.starterPrompts.map((prompt) => (
+                <button
+                  key={prompt}
+                  type="button"
+                  onClick={() => handleSendMessage(prompt)}
+                  disabled={isStreaming}
+                  className="btn-tactile text-left px-2.5 py-1.5 rounded-[4px] text-[11.5px] bg-[var(--bg-folio)] border border-[var(--line-hairline)] text-[var(--ink-secondary)] hover:border-[var(--accent-cobalt)] hover:text-[var(--accent-cobalt)] cursor-pointer leading-snug"
+                >
+                  {prompt}
+                </button>
+              ))}
+            </div>
           </div>
 
           <div
             className={`flex-1 p-4 space-y-4 overflow-y-auto ${
-              compactDrawer ? 'max-h-[340px]' : 'max-h-[430px]'
+              compactDrawer ? 'max-h-[300px]' : 'max-h-[380px]'
             }`}
           >
             {messages.map((msg) => {

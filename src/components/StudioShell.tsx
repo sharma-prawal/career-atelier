@@ -44,10 +44,10 @@ const DOCK_ROOMS: Array<{
 
 const ROLE_IDS: TargetRole[] = ['em', 'tech-lead', 'ai-lead', 'architect'];
 
-const ENERGY_MODES: Array<{ id: EnergyMode; label: string }> = [
-  { id: 'low-tide', label: '15m Light' },
-  { id: 'steady', label: '35m Steady' },
-  { id: 'deep', label: '55m Deep' },
+const ENERGY_MODES: Array<{ id: EnergyMode; label: string; title: string }> = [
+  { id: 'low-tide', label: '15m', title: '15m Light Energy' },
+  { id: 'steady', label: '35m', title: '35m Steady Practice' },
+  { id: 'deep', label: '55m', title: '55m Deep Focus' },
 ];
 
 export function StudioShell({
@@ -67,26 +67,29 @@ export function StudioShell({
   const shouldReduceMotion = useReducedMotion();
 
   return (
-    <div className="min-h-[100dvh] flex flex-col pb-24">
-      {/* Minimal Architectural Masthead — No SaaS dashboard header clutter */}
-      <header className="border-b border-[var(--line-hairline)] bg-[var(--bg-folio)]">
-        <div className="max-w-[1380px] mx-auto px-4 sm:px-8 py-3 flex flex-wrap items-center justify-between gap-4">
+    <div className="min-h-[100dvh] flex flex-col pb-28">
+      {/* Single-Row Architectural Masthead on >=1280px Desktop */}
+      <header className="sticky top-0 z-30 border-b border-[var(--line-hairline)] bg-[var(--bg-folio)]/95 backdrop-blur-[6px]">
+        <div className="max-w-[1380px] mx-auto px-4 sm:px-8 py-2.5 flex flex-wrap xl:flex-nowrap items-center justify-between gap-x-5 gap-y-2">
           {/* Identity Signature */}
           <button
             type="button"
             onClick={() => onSelectRoom('desk')}
-            className="btn-tactile flex items-baseline gap-2.5 text-left cursor-pointer shrink-0"
+            className="btn-tactile flex items-baseline gap-2 text-left cursor-pointer shrink-0"
           >
-            <span className="font-display text-[18px] font-bold tracking-tight text-[var(--ink-primary)]">
+            <span className="font-display text-[17px] font-bold tracking-tight text-[var(--ink-primary)] whitespace-nowrap">
               Prawal Sharma
             </span>
-            <span className="font-mono-data text-[11px] text-[var(--ink-muted)] hidden sm:inline">
-              · Career Atelier · {totalMinutesLogged}m logged
+            <span className="font-mono-data text-[11px] text-[var(--ink-muted)] hidden sm:inline whitespace-nowrap">
+              · {totalMinutesLogged}m logged
             </span>
           </button>
 
           {/* Editorial Underline Track Switcher */}
-          <nav aria-label="Target Role Track" className="flex flex-wrap items-center gap-4 sm:gap-6">
+          <nav
+            aria-label="Target Role Track"
+            className="flex flex-wrap xl:flex-nowrap items-center gap-3.5 sm:gap-5"
+          >
             {ROLE_IDS.map((roleId) => {
               const selected = activeRole === roleId;
               return (
@@ -94,7 +97,7 @@ export function StudioShell({
                   key={roleId}
                   type="button"
                   onClick={() => onSelectRole(roleId)}
-                  className={`relative py-1 text-[13px] font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                  className={`relative py-1 text-[12.5px] font-medium transition-colors cursor-pointer whitespace-nowrap ${
                     selected
                       ? 'text-[var(--ink-primary)] font-semibold'
                       : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
@@ -113,8 +116,8 @@ export function StudioShell({
             })}
           </nav>
 
-          {/* Right Quiet Controls: Energy Dial + Env Status + Instant Buddy Slide-Over */}
-          <div className="flex flex-wrap items-center gap-2.5">
+          {/* Right Quiet Controls: Energy Dial + Env Status + Contextual Buddy Drawer */}
+          <div className="flex flex-wrap xl:flex-nowrap items-center gap-2 shrink-0">
             <div
               role="group"
               aria-label="Session energy budget"
@@ -126,10 +129,12 @@ export function StudioShell({
                   <button
                     key={m.id}
                     type="button"
+                    title={m.title}
+                    aria-label={m.title}
                     onClick={() => onSelectEnergy(m.id)}
-                    className={`px-2 py-1 text-[11.5px] font-mono-data cursor-pointer transition-colors whitespace-nowrap ${
+                    className={`px-2 py-1 text-[11px] font-mono-data cursor-pointer transition-colors whitespace-nowrap ${
                       selected
-                        ? 'bg-[var(--bg-ink)] text-[var(--ink-on-dark)]'
+                        ? 'bg-[var(--bg-ink)] text-[var(--ink-on-dark)] font-semibold'
                         : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
                     }`}
                   >
@@ -143,43 +148,45 @@ export function StudioShell({
               type="button"
               onClick={onOpenEnvStatus}
               title="Inspect GROQ_API_KEY env status and active model"
-              className="btn-tactile px-2.5 py-1 rounded-[5px] border border-[var(--line-hairline)] bg-[var(--bg-desk)] text-[11.5px] font-mono-data text-[var(--ink-secondary)] hover:border-[var(--line-strong)] inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+              className="btn-tactile px-2.5 py-1 rounded-[5px] border border-[var(--line-hairline)] bg-[var(--bg-desk)] text-[11px] font-mono-data text-[var(--ink-secondary)] hover:border-[var(--line-strong)] inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
             >
               <span
-                className={`w-2 h-2 rounded-full ${
+                className={`w-1.5 h-1.5 rounded-full ${
                   envStatus.configured ? 'bg-[var(--state-verified)]' : 'bg-[var(--state-stretch)]'
                 }`}
               />
-              <TerminalWindow size={13} />
+              <TerminalWindow size={12} />
               <span>
                 {envStatus.configured
-                  ? `Env · ${groqModel.split('/').pop()}`
+                  ? groqModel.split('/').pop()
                   : 'GROQ_API_KEY unset'}
               </span>
             </button>
 
-            <button
-              type="button"
-              onClick={onToggleBuddyDrawer}
-              className="btn-tactile px-2.5 py-1 rounded-[5px] bg-[var(--accent-cobalt)] text-white text-[12px] font-medium hover:bg-[var(--accent-cobalt-bright)] inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
-            >
-              <Sparkle size={13} weight="fill" />
-              <span>Ask Buddy</span>
-            </button>
+            {activeRoom !== 'rehearsal' && (
+              <button
+                type="button"
+                onClick={onToggleBuddyDrawer}
+                className="btn-tactile px-2.5 py-1 rounded-[5px] bg-[var(--accent-cobalt)] text-white text-[12px] font-medium hover:bg-[var(--accent-cobalt-bright)] inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+              >
+                <Sparkle size={13} weight="fill" />
+                <span>Ask Buddy</span>
+              </button>
+            )}
           </div>
         </div>
       </header>
 
       {/* Main Editorial Workspace Canvas */}
-      <main className="flex-1 max-w-[1380px] w-full mx-auto px-4 sm:px-8 py-6 sm:py-8">
+      <main className="flex-1 max-w-[1380px] w-full mx-auto px-4 sm:px-8 py-5 sm:py-7">
         {children}
       </main>
 
-      {/* Floating Tactile Instrument Dock */}
-      <div className="fixed bottom-4 left-0 right-0 z-40 px-3 pointer-events-none flex justify-center">
+      {/* Grounded Studio Navigation Rail with Travertine Fade Plinth (prevents harsh mid-text overlap) */}
+      <div className="fixed bottom-0 left-0 right-0 z-40 pointer-events-none bg-gradient-to-t from-[var(--bg-desk)] via-[var(--bg-desk)]/92 to-transparent pt-4 pb-3 px-3 flex justify-center">
         <nav
           aria-label="Studio navigation dock"
-          className="pointer-events-auto max-w-full overflow-x-auto bg-[var(--bg-ink)] text-[var(--ink-on-dark)] rounded-[10px] p-1.5 shadow-2xl border border-white/10 flex items-center gap-1"
+          className="pointer-events-auto max-w-full overflow-x-auto bg-[var(--bg-ink)] text-[var(--ink-on-dark)] rounded-[10px] p-1.5 shadow-xl border border-white/10 flex items-center gap-1"
         >
           {DOCK_ROOMS.map((room) => {
             const Icon = room.icon;

@@ -1,7 +1,8 @@
-import { BookOpen, CheckCircle, Sparkle, Stack, WarningCircle } from '@phosphor-icons/react';
+import { BookOpen, CaretRight, CheckCircle, Play, Sparkle, Stack, WarningCircle } from '@phosphor-icons/react';
 import { useMemo, useState } from 'react';
 import { FlipCard } from '../components/FlipCard';
 import { FundamentalsSheet } from '../components/FundamentalsSheet';
+import { InlineCodeText } from '../components/InlineCodeText';
 import { FUNDAMENTAL_TOPICS } from '../data/fundamentals';
 import { STACK_BUG_QUIZZES, TECH_FLASHCARDS } from '../data/techDeepDives';
 import type { RehearsalLaunchIntent } from '../services/storage';
@@ -40,6 +41,42 @@ export function MernStackView({
   const [modeTab, setModeTab] = useState<'internals' | 'fundamentals'>('internals');
   const [selectedCategory, setSelectedCategory] = useState('All Stack');
   const [quizChoice, setQuizChoice] = useState<Record<string, number>>({});
+  const [loopStep, setLoopStep] = useState<number>(0);
+
+  const NODE_LOOP_TICKS = [
+    {
+      label: 'Phase 1 · Sync Call Stack',
+      detail: 'Top-level logs 1 & 6 execute synchronously; setTimeout queues in Timers; nextTick & Promise register in microtask phases.',
+      nextTick: '5: nextTick 1',
+      microtask: '3: promise 1',
+      timers: '2: timeout 0',
+      output: ['1', '6'],
+    },
+    {
+      label: 'Phase 2 · Drain process.nextTick Queue',
+      detail: 'Node drains process.nextTick completely BEFORE Promise microtasks.',
+      nextTick: 'empty',
+      microtask: '3: promise 1',
+      timers: '2: timeout 0',
+      output: ['1', '6', '5'],
+    },
+    {
+      label: 'Phase 3 · Promise.then Queues Nested nextTick',
+      detail: 'Promise callback prints 3, then schedules "4: nested nextTick" into nextTick Queue.',
+      nextTick: '4: nested nextTick',
+      microtask: 'empty',
+      timers: '2: timeout 0',
+      output: ['1', '6', '5', '3'],
+    },
+    {
+      label: 'Phase 4 · Drain Microtasks -> Timers Phase',
+      detail: 'Nested nextTick (4) fires BEFORE advancing into libuv Timers phase (2).',
+      nextTick: 'empty',
+      microtask: 'empty',
+      timers: 'draining 2',
+      output: ['1', '6', '5', '3', '4', '2'],
+    },
+  ];
   const mernFundamentals = useMemo(
     () => FUNDAMENTAL_TOPICS.filter((t) => t.pillar === 'mern'),
     [],
@@ -171,11 +208,18 @@ export function MernStackView({
 
                 <p className="text-[13.5px] font-medium text-[var(--ink-primary)]">{quiz.question}</p>
 
-                <div className="space-y-2">
+                <div
+                  className={
+                    quiz.options.every((opt) => opt.length <= 24)
+                      ? 'grid grid-cols-2 sm:grid-cols-4 gap-2'
+                      : 'space-y-2'
+                  }
+                >
                   {quiz.options.map((opt, idx) => {
                     const selected = chosen === idx;
                     const highlightCorrect = chosen !== undefined && idx === quiz.correctIndex;
                     const highlightWrong = selected && idx !== quiz.correctIndex;
+                    const compactOption = quiz.options.every((item) => item.length <= 24);
 
                     return (
                       <button
@@ -187,7 +231,7 @@ export function MernStackView({
                             onSolveQuiz(quiz.id);
                           }
                         }}
-                        className={`btn-tactile w-full text-left p-3 rounded-[5px] border text-[13px] cursor-pointer transition-colors ${
+                        className={`btn-tactile w-full ${compactOption ? 'text-center font-mono-data font-semibold' : 'text-left'} p-3 rounded-[5px] border text-[13px] cursor-pointer transition-colors ${
                           highlightCorrect
                             ? 'bg-[var(--state-verified-soft)] border-[var(--state-verified)] text-[var(--ink-primary)]'
                             : highlightWrong
@@ -195,11 +239,49 @@ export function MernStackView({
                               : 'bg-[var(--bg-desk)] border-[var(--line-hairline)] hover:border-[var(--line-strong)]'
                         }`}
                       >
-                        {opt}
+                        <InlineCodeText text={opt} />
                       </button>
                     );
                   })}
                 </div>
+
+                {quiz.id === 'quiz-node-loop' && (
+                  <div className="p-3.5 rounded-[5px] bg-[var(--bg-desk)] border border-[var(--line-hairline)] space-y-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-mono-data text-[11px] font-semibold text-[var(--accent-cobalt)]">
+                        {NODE_LOOP_TICKS[loopStep].label}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setLoopStep((prev) => (prev + 1) % NODE_LOOP_TICKS.length)}
+                        className="btn-tactile px-2.5 py-1 rounded-[4px] text-[11px] font-medium bg-[var(--bg-ink)] text-[var(--ink-on-dark)] inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        {loopStep === 0 ? <Play size={11} weight="fill" /> : <CaretRight size={11} weight="bold" />}
+                        <span>{loopStep === NODE_LOOP_TICKS.length - 1 ? 'Replay Queue' : 'Step Tick'}</span>
+                      </button>
+                    </div>
+                    <p className="text-[12px] text-[var(--ink-secondary)]">
+                      {NODE_LOOP_TICKS[loopStep].detail}
+                    </p>
+                    <div className="grid grid-cols-3 gap-1.5 font-mono-data text-[10.5px]">
+                      <div className="p-1.5 rounded-[4px] bg-[var(--bg-folio)] border border-[var(--line-hairline)]">
+                        <div className="text-[var(--ink-muted)]">nextTick</div>
+                        <div className="text-[var(--ink-primary)] truncate">{NODE_LOOP_TICKS[loopStep].nextTick}</div>
+                      </div>
+                      <div className="p-1.5 rounded-[4px] bg-[var(--bg-folio)] border border-[var(--line-hairline)]">
+                        <div className="text-[var(--ink-muted)]">Microtasks</div>
+                        <div className="text-[var(--ink-primary)] truncate">{NODE_LOOP_TICKS[loopStep].microtask}</div>
+                      </div>
+                      <div className="p-1.5 rounded-[4px] bg-[var(--bg-folio)] border border-[var(--line-hairline)]">
+                        <div className="text-[var(--ink-muted)]">Timers</div>
+                        <div className="text-[var(--ink-primary)] truncate">{NODE_LOOP_TICKS[loopStep].timers}</div>
+                      </div>
+                    </div>
+                    <div className="font-mono-data text-[11.5px] text-[var(--state-verified)] font-semibold">
+                      Console Out: {NODE_LOOP_TICKS[loopStep].output.join(' -> ')}
+                    </div>
+                  </div>
+                )}
 
                 {chosen !== undefined && (
                   <div
@@ -214,7 +296,9 @@ export function MernStackView({
                     ) : (
                       <WarningCircle size={16} weight="fill" className="text-[var(--state-stretch)] shrink-0 mt-0.5" />
                     )}
-                    <span>{quiz.explanation}</span>
+                    <span>
+                      <InlineCodeText text={quiz.explanation} />
+                    </span>
                   </div>
                 )}
               </div>

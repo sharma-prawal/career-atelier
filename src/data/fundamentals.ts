@@ -313,7 +313,7 @@ export const FUNDAMENTAL_TOPICS: FundamentalTopic[] = [
     id: 'fund-mern-this',
     pillar: 'mern',
     category: 'JavaScript Core',
-    term: '`this` Binding, Arrow Functions & Prototypes',
+    term: 'this Binding, Arrow Functions & Prototypes',
     definitionOneLiner:
       'Regular functions determine `this` dynamically from the call site (`obj.fn()`, `call/apply/bind`, `new`); Arrow functions inherit `this` lexically from their enclosing scope and cannot be used with `new`.',
     intuitionAndProdLink:

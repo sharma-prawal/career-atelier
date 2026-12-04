@@ -1,14 +1,16 @@
 import {
   Cpu,
   Database,
+  Eye,
   Flame,
   GlobeHemisphereWest,
   Lightning,
+  Path,
   Queue,
   Sparkle,
 } from '@phosphor-icons/react';
 import { motion, useReducedMotion } from 'motion/react';
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { ArchitectureBlueprint, BlueprintNode } from '../types/studio';
 
 interface BlueprintCanvasProps {
@@ -66,6 +68,14 @@ export function BlueprintCanvas({
   onToggleStress,
 }: BlueprintCanvasProps) {
   const shouldReduceMotion = useReducedMotion();
+  const [hopIndex, setHopIndex] = useState<number | null>(null);
+  const [recallLock, setRecallLock] = useState(false);
+  const [revealedMitigations, setRevealedMitigations] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    setHopIndex(null);
+    setRevealedMitigations({});
+  }, [blueprint.id]);
 
   const nodeMap = useMemo(
     () => new Map(blueprint.nodes.map((node) => [node.id, node])),
@@ -74,9 +84,21 @@ export function BlueprintCanvas({
 
   const selectedNode = nodeMap.get(selectedNodeId) ?? blueprint.nodes[0];
 
+  const handleStepHop = () => {
+    const nextIdx = hopIndex === null ? 0 : (hopIndex + 1) % blueprint.nodes.length;
+    setHopIndex(nextIdx);
+    const hopNode = blueprint.nodes[nextIdx];
+    if (hopNode) {
+      onSelectNode(hopNode.id);
+    }
+  };
+
+  const activeHopNodeId = hopIndex !== null ? blueprint.nodes[hopIndex]?.id : null;
+  const showMitigation = !recallLock || Boolean(revealedMitigations[`${blueprint.id}:${selectedNode.id}`]);
+
   return (
     <div className="folio-surface overflow-hidden">
-      <div className="px-5 py-4 border-b border-[var(--line-hairline)] flex flex-wrap items-center justify-between gap-3 bg-[var(--bg-folio)]">
+      <div className="px-5 py-3.5 border-b border-[var(--line-hairline)] flex flex-wrap items-center justify-between gap-3 bg-[var(--bg-folio)]">
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-mono-data text-[11px] px-2 py-0.5 rounded-[4px] bg-[var(--bg-recess)] text-[var(--ink-secondary)] border border-[var(--line-hairline)]">
@@ -86,24 +108,43 @@ export function BlueprintCanvas({
               {blueprint.scaleBaseline}
             </span>
           </div>
-          <h3 className="font-display text-lg sm:text-xl font-semibold text-[var(--ink-primary)] mt-1">
+          <h3 className="font-display text-lg sm:text-xl font-semibold text-[var(--ink-primary)] mt-0.5">
             {blueprint.title}
           </h3>
         </div>
 
-        <button
-          type="button"
-          onClick={onToggleStress}
-          aria-pressed={stressMode}
-          className={`btn-tactile px-3.5 py-2 rounded-[5px] text-[13px] font-medium border flex items-center gap-2 cursor-pointer whitespace-nowrap ${
-            stressMode
-              ? 'bg-[var(--state-stretch-soft)] border-[var(--state-stretch)]/45 text-[var(--state-stretch)]'
-              : 'bg-[var(--bg-ink)] border-[var(--bg-ink)] text-[var(--ink-on-dark)]'
-          }`}
-        >
-          <Flame size={16} weight={stressMode ? 'fill' : 'regular'} />
-          <span>{stressMode ? '10x Stress Active' : 'Simulate 10x Stress'}</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={handleStepHop}
+            className={`btn-tactile px-3 py-1.5 rounded-[5px] text-[12.5px] font-medium border flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+              hopIndex !== null
+                ? 'bg-[var(--accent-cobalt-soft)] border-[var(--accent-cobalt)] text-[var(--accent-cobalt)]'
+                : 'bg-[var(--bg-desk)] border-[var(--line-hairline)] text-[var(--ink-primary)] hover:border-[var(--line-strong)]'
+            }`}
+          >
+            <Path size={15} weight={hopIndex !== null ? 'fill' : 'regular'} />
+            <span>
+              {hopIndex !== null
+                ? `Trace Hop ${hopIndex + 1}/${blueprint.nodes.length}`
+                : 'Step Packet Hop'}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onToggleStress}
+            aria-pressed={stressMode}
+            className={`btn-tactile px-3.5 py-1.5 rounded-[5px] text-[12.5px] font-medium border flex items-center gap-2 cursor-pointer whitespace-nowrap ${
+              stressMode
+                ? 'bg-[var(--state-stretch-soft)] border-[var(--state-stretch)]/45 text-[var(--state-stretch)]'
+                : 'bg-[var(--bg-ink)] border-[var(--bg-ink)] text-[var(--ink-on-dark)]'
+            }`}
+          >
+            <Flame size={15} weight={stressMode ? 'fill' : 'regular'} />
+            <span>{stressMode ? '10x Stress Active' : 'Simulate 10x Stress'}</span>
+          </button>
+        </div>
       </div>
 
       {stressMode && (
@@ -155,21 +196,34 @@ export function BlueprintCanvas({
               const midY = (from.y + to.y) / 2 - (Math.abs(from.y - to.y) < 30 ? 28 : 0);
               const pathD = `M ${from.x} ${from.y} Q ${midX} ${midY} ${to.x} ${to.y}`;
               const isHot = stressMode && edge.isHotOnStress;
+              const isHopEdge = activeHopNodeId !== null && (edge.from === activeHopNodeId || edge.to === activeHopNodeId);
 
               return (
                 <g key={`${edge.from}-${edge.to}`}>
                   <path
                     d={pathD}
                     fill="none"
-                    stroke={isHot ? 'rgba(180, 83, 9, 0.25)' : 'rgba(20, 21, 23, 0.2)'}
-                    strokeWidth={isHot ? 4 : 1.5}
+                    stroke={
+                      isHot
+                        ? 'rgba(180, 83, 9, 0.25)'
+                        : isHopEdge
+                          ? 'rgba(21, 57, 199, 0.28)'
+                          : 'rgba(20, 21, 23, 0.2)'
+                    }
+                    strokeWidth={isHot || isHopEdge ? 4.5 : 1.5}
                   />
                   <path
                     d={pathD}
                     fill="none"
-                    stroke={isHot ? '#b45309' : '#1539c7'}
-                    strokeWidth={isHot ? 2.2 : 1.6}
-                    className={shouldReduceMotion ? '' : 'edge-flow-animated'}
+                    stroke={isHot ? '#b45309' : isHopEdge ? '#1e46e0' : '#1539c7'}
+                    strokeWidth={isHot || isHopEdge ? 2.4 : 1.6}
+                    className={
+                      shouldReduceMotion
+                        ? ''
+                        : isHot
+                          ? 'edge-flow-stress'
+                          : 'edge-flow-animated'
+                    }
                     markerEnd={isHot ? 'url(#arrow-stress-v2)' : 'url(#arrow-calm-v2)'}
                   />
                   <rect
@@ -231,10 +285,16 @@ export function BlueprintCanvas({
                     <Icon size={11} weight="bold" />
                     <span>{layerMeta.label.split(' ')[0]}</span>
                   </span>
-                  {isHotNode && (
-                    <span className="text-[10px] font-mono-data text-[var(--state-stretch)] font-semibold">
-                      HOT
+                  {activeHopNodeId === node.id ? (
+                    <span className="text-[9.5px] font-mono-data px-1.5 py-0.5 rounded-[3px] bg-[var(--accent-cobalt)] text-white font-semibold">
+                      HOP {(hopIndex ?? 0) + 1}
                     </span>
+                  ) : (
+                    isHotNode && (
+                      <span className="text-[9.5px] font-mono-data px-1.5 py-0.5 rounded-[3px] bg-[var(--state-stretch)] text-white font-semibold">
+                        Queue Spike
+                      </span>
+                    )
                   )}
                 </div>
                 <div className="text-[12.5px] font-semibold text-[var(--ink-primary)] leading-snug">
@@ -289,13 +349,26 @@ export function BlueprintCanvas({
       {/* Selected Node Deep-Dive Inspector */}
       <div className="p-5 bg-[var(--bg-folio)] grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div className="lg:col-span-7 space-y-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="px-2 py-0.5 rounded-[4px] text-[11px] font-mono-data font-semibold bg-[var(--accent-cobalt-soft)] text-[var(--accent-cobalt)]">
-              Selected Node
-            </span>
-            <span className="text-[12px] font-mono-data text-[var(--ink-muted)]">
-              {selectedNode.techStack}
-            </span>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="px-2 py-0.5 rounded-[4px] text-[11px] font-mono-data font-semibold bg-[var(--accent-cobalt-soft)] text-[var(--accent-cobalt)]">
+                Selected Node
+              </span>
+              <span className="text-[12px] font-mono-data text-[var(--ink-muted)]">
+                {selectedNode.techStack}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setRecallLock((v) => !v)}
+              className={`px-2 py-0.5 rounded-[4px] text-[11px] font-mono-data border cursor-pointer ${
+                recallLock
+                  ? 'bg-[var(--bg-ink)] text-[var(--ink-on-dark)] border-[var(--bg-ink)]'
+                  : 'bg-[var(--bg-desk)] text-[var(--ink-secondary)] border-[var(--line-hairline)]'
+              }`}
+            >
+              {recallLock ? 'Challenge Mode: ON' : 'Quiz Me on Fix'}
+            </button>
           </div>
           <h4 className="font-display text-lg font-semibold text-[var(--ink-primary)]">
             {selectedNode.label}
@@ -324,15 +397,40 @@ export function BlueprintCanvas({
           </div>
 
           <div className="p-3.5 rounded-[5px] border border-[var(--state-verified)]/30 bg-[var(--state-verified-soft)]">
-            <div className="text-[12px] font-semibold text-[var(--state-verified)]">
-              Production Mitigation
+            <div className="flex items-center justify-between gap-2">
+              <div className="text-[12px] font-semibold text-[var(--state-verified)]">
+                Production Mitigation
+              </div>
+              {!showMitigation && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setRevealedMitigations((prev) => ({
+                      ...prev,
+                      [`${blueprint.id}:${selectedNode.id}`]: true,
+                    }))
+                  }
+                  className="btn-tactile px-2.5 py-1 rounded-[4px] text-[11.5px] font-medium bg-[var(--state-verified)] text-white inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <Eye size={13} />
+                  <span>Reveal Mitigation</span>
+                </button>
+              )}
             </div>
-            <p className="text-[13px] text-[var(--ink-primary)] mt-0.5">
-              {selectedNode.mitigation}
-            </p>
-            {stressMode && selectedNode.stressImpact && (
-              <p className="text-[12.5px] text-[var(--state-stretch)] mt-2 pt-2 border-t border-[var(--state-verified)]/20">
-                <strong>Under 10x Stress:</strong> {selectedNode.stressImpact}
+            {showMitigation ? (
+              <>
+                <p className="text-[13px] text-[var(--ink-primary)] mt-0.5">
+                  {selectedNode.mitigation}
+                </p>
+                {stressMode && selectedNode.stressImpact && (
+                  <p className="text-[12.5px] text-[var(--state-stretch)] mt-2 pt-2 border-t border-[var(--state-verified)]/20">
+                    <strong>Under 10x Stress:</strong> {selectedNode.stressImpact}
+                  </p>
+                )}
+              </>
+            ) : (
+              <p className="text-[12.5px] text-[var(--ink-secondary)] mt-1">
+                Think: given the failure mode above, how would you contain blast radius and stabilize this node first?
               </p>
             )}
           </div>

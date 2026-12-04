@@ -315,7 +315,9 @@ llm.chat(messages=[{"role": "system", "content": prompt}], tools=ALL_MCP_TOOLS)`
     title: 'Subtle Bug With Singleton DataLoader',
     language: 'typescript',
     snippet: `// Defined once at module top-level:
-const userLoader = new DataLoader((ids) => db.users.findMany({ where: { id: { in: ids } } }));
+const userLoader = new DataLoader((ids) =>
+  db.users.findMany({ where: { id: { in: ids } } })
+);
 
 export const resolvers = {
   Order: {
