@@ -12,6 +12,7 @@ import {
   Waveform,
 } from '@phosphor-icons/react';
 import { useEffect, useRef, useState } from 'react';
+import { AcousticResonanceSeal } from '../components/AtelierPlates';
 import { ConfidenceMetronome } from '../components/ConfidenceMetronome';
 import { ROLE_CALIBRATION } from '../data/prawalProfile';
 import {
@@ -311,18 +312,26 @@ export function GroqBuddyView({
       {/* Calibration Sidebar (collapses to compact header strip when inside drawer) */}
       <div className={compactDrawer ? 'space-y-3' : 'lg:col-span-4 space-y-4'}>
         <div className="folio-surface p-4 sm:p-5 space-y-3.5">
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="font-display text-lg font-semibold text-[var(--ink-primary)]">
-              Groq AI Buddy
-            </h2>
-            <button
-              type="button"
-              onClick={onOpenEnvStatus}
-              className="text-[11.5px] font-mono-data text-[var(--accent-cobalt)] hover:underline inline-flex items-center gap-1 cursor-pointer"
-            >
-              <TerminalWindow size={13} />
-              <span>{envConfigured ? 'Env Ready' : 'Set GROQ_API_KEY'}</span>
-            </button>
+          <div className="flex items-center justify-between gap-2 pb-2 border-b border-[var(--line-hairline)]">
+            <div className="space-y-0.5">
+              <div className="font-mono-data text-[10px] uppercase tracking-[0.06em] text-[var(--ink-muted)]">
+                Interview Rehearsal Booth
+              </div>
+              <h2 className="font-display text-lg font-semibold text-[var(--ink-primary)]">
+                Groq AI Buddy
+              </h2>
+            </div>
+            <div className="flex items-center gap-2.5">
+              {!compactDrawer && <AcousticResonanceSeal active={isStreaming} />}
+              <button
+                type="button"
+                onClick={onOpenEnvStatus}
+                className="text-[11.5px] font-mono-data text-[var(--accent-cobalt)] hover:underline inline-flex items-center gap-1 cursor-pointer"
+              >
+                <TerminalWindow size={13} />
+                <span>{envConfigured ? 'Env Ready' : 'Set Key'}</span>
+              </button>
+            </div>
           </div>
 
           <div className={compactDrawer ? 'grid grid-cols-2 gap-1.5' : 'space-y-2'}>

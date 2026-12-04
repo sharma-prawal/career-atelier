@@ -19,6 +19,7 @@ import {
 import { motion, useReducedMotion } from 'motion/react';
 import { useMemo, useRef, useState } from 'react';
 import { ConfidenceMetronome } from '../components/ConfidenceMetronome';
+import { EditorialTabs } from '../components/EditorialTabs';
 import { FundamentalsSheet } from '../components/FundamentalsSheet';
 import { FUNDAMENTAL_TOPICS } from '../data/fundamentals';
 import { ROLE_CALIBRATION } from '../data/prawalProfile';
@@ -176,49 +177,35 @@ export function StoriesAtlasView({
   };
 
   return (
-    <div className="space-y-6">
-      <div className="border-b border-[var(--line-hairline)] pb-4 flex flex-col lg:flex-row lg:items-end justify-between gap-3">
-        <div className="space-y-1">
-          <div className="font-mono-data text-[11.5px] text-[var(--accent-cobalt)] font-semibold">
-            Behavioral Mastery, 12-Week Plan & Target Companies
+    <div className="space-y-5">
+      <div className="space-y-3">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
+          <div className="space-y-1">
+            <div className="font-mono-data text-[11px] text-[var(--ink-muted)]">
+              Studio 06 · Behavioral Rehearsal, 12-Week Plan & Company Loops
+            </div>
+            <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[var(--ink-primary)]">
+              Stories, Roadmaps & Company Dossiers
+            </h1>
           </div>
-          <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[var(--ink-primary)]">
-            Stories, Roadmaps & Company Dossiers
-          </h1>
-          <p className="text-[13.5px] text-[var(--ink-secondary)] max-w-[68ch]">
-            Practice from Anchor Cues or Blind 90s Mic mode instead of reading scripts, walk your 12-week atlas, and test target company prompts.
+          <p className="text-[13px] text-[var(--ink-secondary)] max-w-[46ch]">
+            Practice from Anchor Cues or Blind 90s Mic mode instead of reading scripts, and inspect target company bars.
           </p>
         </div>
 
-        <div className="flex flex-wrap lg:flex-nowrap gap-1 border border-[var(--line-hairline)] rounded-[5px] p-1 bg-[var(--bg-recess)] shrink-0">
-          {(
-            [
-              { id: 'stories', label: `Stories (${state.stories.length})`, icon: Feather },
-              { id: 'roadmap', label: `12-Wk (${roadmapPct}%)`, icon: MapTrifold },
-              { id: 'companies', label: `Companies (${COMPANY_LOOPS.length})`, icon: Buildings },
-              { id: 'journal', label: `Journal (${state.evaluations.length})`, icon: TrendUp },
-              { id: 'fundamentals', label: `EM Basics (${emFundamentals.length})`, icon: BookOpen },
-            ] as const
-          ).map((tab) => {
-            const Icon = tab.icon;
-            const active = subView === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setSubView(tab.id)}
-                className={`btn-tactile px-2.5 py-1.5 rounded-[4px] text-[12px] font-medium flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
-                  active
-                    ? 'bg-[var(--bg-folio)] text-[var(--accent-cobalt)] border border-[var(--line-hairline)]'
-                    : 'text-[var(--ink-secondary)]'
-                }`}
-              >
-                <Icon size={14} weight={active ? 'fill' : 'regular'} />
-                <span>{tab.label}</span>
-              </button>
-            );
-          })}
-        </div>
+        <EditorialTabs
+          layoutGroup="stories-sub-tabs"
+          ariaLabel="Stories and Atlas sections"
+          activeId={subView}
+          onSelect={setSubView}
+          items={[
+            { id: 'stories', label: 'Story Vault', badge: state.stories.length, icon: Feather },
+            { id: 'roadmap', label: '12-Wk Plan', badge: `${roadmapPct}%`, icon: MapTrifold },
+            { id: 'companies', label: 'Companies', badge: COMPANY_LOOPS.length, icon: Buildings },
+            { id: 'journal', label: 'Journal', badge: state.evaluations.length, icon: TrendUp },
+            { id: 'fundamentals', label: 'EM Basics', badge: emFundamentals.length, icon: BookOpen },
+          ]}
+        />
       </div>
 
       {subView === 'stories' && (

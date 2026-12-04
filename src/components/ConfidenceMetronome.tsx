@@ -1,6 +1,7 @@
 import { ArrowCounterClockwise, Microphone, Pause, Play, Stop } from '@phosphor-icons/react';
 import { useEffect, useRef, useState } from 'react';
 import { transcribeAudioWithGroq } from '../services/groqClient';
+import { AcousticResonanceSeal } from './AtelierPlates';
 
 interface ConfidenceMetronomeProps {
   envConfigured: boolean;
@@ -223,10 +224,13 @@ export function ConfidenceMetronome({
           </div>
 
           <div>
-            <div className="text-[12.5px] font-semibold text-[var(--ink-primary)]">
-              90s Executive Pacing Arc
+            <div className="flex items-center gap-2.5">
+              <div className="text-[12.5px] font-semibold text-[var(--ink-primary)]">
+                90s Executive Pacing Arc
+              </div>
+              <AcousticResonanceSeal active={running || recording} />
             </div>
-            <div className="text-[12px] text-[var(--ink-secondary)]">{phaseLabel}</div>
+            <div className="text-[12px] text-[var(--ink-secondary)] mt-0.5">{phaseLabel}</div>
           </div>
         </div>
 

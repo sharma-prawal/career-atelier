@@ -200,10 +200,20 @@ export function FundamentalsSheet({
           {/* Sprint Telemetry Bar */}
           <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--line-hairline)]">
             <div className="flex flex-wrap items-center gap-3 text-[12px] font-mono-data">
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] bg-[var(--accent-cobalt-soft)] text-[var(--accent-cobalt)] font-semibold">
+              <motion.span
+                key={streak}
+                initial={shouldReduceMotion ? false : { transform: 'scale(0.92)' }}
+                animate={{ transform: 'scale(1)' }}
+                transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
+                className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-[4px] font-semibold ${
+                  streak >= 2
+                    ? 'bg-[var(--state-verified-soft)] text-[var(--state-verified)] border border-[var(--state-verified)]/30'
+                    : 'bg-[var(--accent-cobalt-soft)] text-[var(--accent-cobalt)]'
+                }`}
+              >
                 <Flame size={13} weight="fill" />
                 <span>{streak} streak</span>
-              </span>
+              </motion.span>
               <span className="text-[var(--ink-muted)]">
                 Queue: {filtered.length} concepts (shaky concepts repeat sooner)
               </span>

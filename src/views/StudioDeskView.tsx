@@ -1,12 +1,14 @@
 import {
   ArrowRight,
   CheckCircle,
+  Compass,
   Lightbulb,
   Quotes,
   Waveform,
 } from '@phosphor-icons/react';
 import { motion, useReducedMotion } from 'motion/react';
 import { useMemo, useState } from 'react';
+import { MonographAstrolabePlate } from '../components/AtelierPlates';
 import { type ConstellationAxis, ConstellationRadar } from '../components/ConstellationRadar';
 import { DSA_PROBLEMS } from '../data/dsaProblems';
 import { FUNDAMENTAL_TOPICS } from '../data/fundamentals';
@@ -316,27 +318,57 @@ export function StudioDeskView({
           </div>
         </div>
 
-        {/* Right: Interactive 5-Axis Readiness Constellation */}
-        <div className="lg:col-span-5 folio-surface p-5 sm:p-6">
-          <div className="flex items-baseline justify-between gap-2 pb-2 border-b border-[var(--line-hairline)] mb-3">
-            <h2 className="font-display text-[17px] font-semibold text-[var(--ink-primary)]">
-              5-Pillar Readiness Constellation
-            </h2>
-            <span className="font-mono-data text-[11px] text-[var(--ink-muted)]">
-              Click any pillar
-            </span>
+        {/* Right: Bespoke Astrolabe Compass + Architectural Drafting Constellation */}
+        <div className="lg:col-span-5 space-y-5">
+          <div className="flex items-center justify-between gap-4 pb-4 border-b border-[var(--line-hairline)]">
+            <div className="space-y-1">
+              <div className="inline-flex items-center gap-1.5 font-mono-data text-[11px] uppercase tracking-[0.06em] text-[var(--ink-muted)]">
+                <Compass size={13} className="text-[var(--accent-cobalt)]" weight="fill" />
+                <span>Track Calibration</span>
+              </div>
+              <div className="font-display text-xl font-semibold text-[var(--ink-primary)]">
+                {roleMeta.shortTitle}
+              </div>
+              <p className="text-[12.5px] text-[var(--ink-secondary)] max-w-[26ch] leading-snug">
+                {roleMeta.tagline}
+              </p>
+            </div>
+            <MonographAstrolabePlate
+              activeRole={state.activeRole}
+              evidenceScore={roleMeta.evidenceScore}
+            />
           </div>
-          <ConstellationRadar
-            axes={axes}
-            roleLabel={`${roleMeta.shortTitle} Bar`}
-            onSelectRoom={onSelectRoom}
-          />
+
+          <div className="relative p-4 sm:p-5 border border-[var(--line-strong)] bg-[var(--bg-folio)]/90 rounded-[4px]">
+            {/* Precision architectural drafting corner ticks */}
+            <span aria-hidden="true" className="absolute -top-1 -left-1 w-2.5 h-2.5 border-t-2 border-l-2 border-[var(--ink-primary)]" />
+            <span aria-hidden="true" className="absolute -top-1 -right-1 w-2.5 h-2.5 border-t-2 border-r-2 border-[var(--ink-primary)]" />
+            <span aria-hidden="true" className="absolute -bottom-1 -left-1 w-2.5 h-2.5 border-b-2 border-l-2 border-[var(--ink-primary)]" />
+            <span aria-hidden="true" className="absolute -bottom-1 -right-1 w-2.5 h-2.5 border-b-2 border-r-2 border-[var(--ink-primary)]" />
+
+            <div className="flex items-baseline justify-between gap-2 pb-2 border-b border-[var(--line-hairline)] mb-3">
+              <h2 className="font-display text-[17px] font-semibold text-[var(--ink-primary)]">
+                5-Pillar Readiness Constellation
+              </h2>
+              <span className="font-mono-data text-[10.5px] text-[var(--ink-muted)]">
+                Hover or click any pillar
+              </span>
+            </div>
+            <ConstellationRadar
+              axes={axes}
+              roleLabel={`${roleMeta.shortTitle} Bar`}
+              onSelectRoom={onSelectRoom}
+            />
+          </div>
         </div>
       </section>
 
-      {/* Today's Ruled Calm Session Itinerary */}
+      {/* Borderless Ruled Session Agenda (breaks out of boxed dashboard panels) */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start border-b border-[var(--line-hairline)] pb-8">
         <div className="lg:col-span-4 space-y-2">
+          <div className="font-mono-data text-[10.5px] uppercase tracking-[0.06em] text-[var(--ink-muted)]">
+            Daily Sequence
+          </div>
           <h2 className="font-display text-2xl font-semibold text-[var(--ink-primary)]">
             Today’s Calm Practice
           </h2>
@@ -345,11 +377,11 @@ export function StudioDeskView({
           </p>
         </div>
 
-        <div className="lg:col-span-8 folio-surface divide-y divide-[var(--line-hairline)]">
+        <div className="lg:col-span-8 border-t border-b border-[var(--line-hairline)] divide-y divide-[var(--line-hairline)]">
           {todayPlan.map((step, index) => (
             <div
               key={step.title}
-              className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+              className="py-4 px-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-[var(--bg-folio)]/60 transition-colors"
             >
               <div className="space-y-1 flex-1">
                 <div className="flex items-center gap-2 font-mono-data text-[11.5px] text-[var(--ink-muted)]">
@@ -371,7 +403,7 @@ export function StudioDeskView({
               <button
                 type="button"
                 onClick={() => onSelectRoom(step.room)}
-                className="btn-tactile px-3.5 py-2 rounded-[5px] text-[12.5px] font-medium border border-[var(--line-strong)] bg-[var(--bg-desk)] text-[var(--ink-primary)] hover:border-[var(--accent-cobalt)] hover:text-[var(--accent-cobalt)] inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
+                className="btn-tactile px-3.5 py-2 rounded-[4px] text-[12.5px] font-medium border border-[var(--line-strong)] bg-[var(--bg-folio)] text-[var(--ink-primary)] hover:border-[var(--accent-cobalt)] hover:text-[var(--accent-cobalt)] inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
               >
                 <span>{step.cta}</span>
                 <ArrowRight size={14} />
@@ -381,9 +413,9 @@ export function StudioDeskView({
         </div>
       </section>
 
-      {/* 3-Chapter 10-Year Narrative Studio */}
+      {/* Interactive Career Chapter Scrubber & Endorsement Plate */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        <div className="lg:col-span-7 space-y-4">
+        <div className="lg:col-span-7 space-y-5">
           <div className="space-y-1">
             <div className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[var(--state-verified)]">
               <Lightbulb size={15} weight="fill" />
@@ -397,27 +429,63 @@ export function StudioDeskView({
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-2">
-            {CAREER_CHAPTERS.map((chap) => {
-              const selected = chap.id === activeChapter.id;
-              return (
-                <button
-                  key={chap.id}
-                  type="button"
-                  onClick={() => setActiveChapterId(chap.id)}
-                  className={`btn-tactile px-3 py-2 rounded-[5px] text-left border cursor-pointer ${
-                    selected
-                      ? 'bg-[var(--bg-ink)] border-[var(--bg-ink)] text-[var(--ink-on-dark)]'
-                      : 'bg-[var(--bg-folio)] border-[var(--line-hairline)] text-[var(--ink-secondary)]'
-                  }`}
-                >
-                  <div className="font-mono-data text-[11px] opacity-80">{chap.years}</div>
-                  <div className="text-[13px] font-semibold">
-                    {chap.roleTitle.split('→').pop()?.trim()}
-                  </div>
-                </button>
-              );
-            })}
+          {/* Horizontal Timeline Scrubber */}
+          <div className="pt-2 pb-1">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {CAREER_CHAPTERS.map((chap, idx) => {
+                const selected = chap.id === activeChapter.id;
+                const hasTrailingTrack = idx < CAREER_CHAPTERS.length - 1;
+                return (
+                  <button
+                    key={chap.id}
+                    type="button"
+                    onClick={() => setActiveChapterId(chap.id)}
+                    className="btn-tactile text-left group cursor-pointer focus:outline-none"
+                  >
+                    <div className="flex items-center gap-2.5 mb-2">
+                      <span
+                        className={`relative shrink-0 w-7 h-7 rounded-full border flex items-center justify-center font-mono-data text-[11px] font-semibold transition-colors ${
+                          selected
+                            ? 'bg-[var(--accent-cobalt)] border-[var(--accent-cobalt)] text-white'
+                            : 'bg-[var(--bg-folio)] border-[var(--line-strong)] text-[var(--ink-secondary)] group-hover:border-[var(--accent-cobalt)]'
+                        }`}
+                      >
+                        {idx + 1}
+                        {selected && !shouldReduceMotion && (
+                          <motion.span
+                            layoutId="desk-timeline-halo"
+                            transition={{ duration: 0.25, ease: [0.23, 1, 0.32, 1] }}
+                            className="absolute -inset-1 rounded-full border border-[var(--accent-cobalt)]/45"
+                          />
+                        )}
+                      </span>
+                      <span
+                        className={`shrink-0 font-mono-data text-[11px] font-semibold ${
+                          selected ? 'text-[var(--accent-cobalt)]' : 'text-[var(--ink-muted)]'
+                        }`}
+                      >
+                        {chap.years}
+                      </span>
+                      {hasTrailingTrack && (
+                        <span
+                          aria-hidden="true"
+                          className="hidden sm:block flex-1 h-[1.5px] bg-[var(--line-hairline)]"
+                        />
+                      )}
+                    </div>
+                    <div
+                      className={`text-[13.5px] font-semibold leading-snug ${
+                        selected
+                          ? 'text-[var(--ink-primary)]'
+                          : 'text-[var(--ink-secondary)] group-hover:text-[var(--ink-primary)]'
+                      }`}
+                    >
+                      {chap.roleTitle.split('→').pop()?.trim()}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           <motion.div

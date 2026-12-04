@@ -1,4 +1,5 @@
 import { motion, useReducedMotion } from 'motion/react';
+import { useState } from 'react';
 import type { StudioRoom } from '../types/studio';
 
 export interface ConstellationAxis {
@@ -35,6 +36,7 @@ export function ConstellationRadar({
   onSelectRoom,
 }: ConstellationRadarProps) {
   const shouldReduceMotion = useReducedMotion();
+  const [hoveredId, setHoveredId] = useState<StudioRoom | null>(null);
   const count = axes.length;
   const step = 360 / count;
 
@@ -75,6 +77,7 @@ export function ConstellationRadar({
           {/* Radial spokes */}
           {axes.map((axis, idx) => {
             const edge = polarToCartesian(idx * step, MAX_R);
+            const activeSpoke = hoveredId === axis.id;
             return (
               <line
                 key={axis.id}
@@ -82,8 +85,9 @@ export function ConstellationRadar({
                 y1={CY}
                 x2={edge.x}
                 y2={edge.y}
-                stroke="rgba(20, 21, 23, 0.11)"
-                strokeWidth="1"
+                stroke={activeSpoke ? '#1539c7' : 'rgba(20, 21, 23, 0.11)'}
+                strokeWidth={activeSpoke ? '1.8' : '1'}
+                style={{ transition: 'stroke 160ms ease, stroke-width 160ms ease' }}
               />
             );
           })}
@@ -115,16 +119,27 @@ export function ConstellationRadar({
             const angle = idx * step;
             const practicePt = polarToCartesian(angle, (Math.max(15, axis.practiceScore) / 100) * MAX_R);
             const labelPt = polarToCartesian(angle, MAX_R + 26);
+            const isHovered = hoveredId === axis.id;
             return (
               <g
                 key={axis.id}
                 onClick={() => onSelectRoom(axis.id)}
+                onMouseEnter={() => setHoveredId(axis.id)}
+                onMouseLeave={() => setHoveredId(null)}
                 className="cursor-pointer group"
               >
+                {isHovered && (
+                  <circle
+                    cx={practicePt.x}
+                    cy={practicePt.y}
+                    r="10"
+                    fill="rgba(21, 57, 199, 0.18)"
+                  />
+                )}
                 <circle
                   cx={practicePt.x}
                   cy={practicePt.y}
-                  r="4.5"
+                  r={isHovered ? '6' : '4.5'}
                   fill="#1539c7"
                   stroke="#f8f6f0"
                   strokeWidth="1.5"
@@ -137,7 +152,7 @@ export function ConstellationRadar({
                   fontSize="11.5"
                   fontWeight="600"
                   fontFamily="Geist Variable, sans-serif"
-                  fill="#141517"
+                  fill={isHovered ? '#1539c7' : '#141517'}
                 >
                   {axis.shortLabel}
                 </text>
@@ -176,7 +191,11 @@ export function ConstellationRadar({
             key={axis.id}
             type="button"
             onClick={() => onSelectRoom(axis.id)}
-            className="w-full py-2 px-1 flex items-center justify-between gap-2 text-left hover:bg-[var(--bg-recess)]/50 transition-colors cursor-pointer"
+            onMouseEnter={() => setHoveredId(axis.id)}
+            onMouseLeave={() => setHoveredId(null)}
+            className={`w-full py-2 px-1.5 flex items-center justify-between gap-2 text-left transition-colors cursor-pointer ${
+              hoveredId === axis.id ? 'bg-[var(--accent-cobalt-soft)]/70' : 'hover:bg-[var(--bg-recess)]/50'
+            }`}
           >
             <div>
               <div className="text-[12.5px] font-semibold text-[var(--ink-primary)]">

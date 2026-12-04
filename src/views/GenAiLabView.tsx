@@ -1,5 +1,7 @@
 import { Atom, BookOpen, CheckCircle, Sparkle, WarningCircle } from '@phosphor-icons/react';
 import { useMemo, useState } from 'react';
+import { RagPipelineVisualizer } from '../components/AtelierPlates';
+import { EditorialTabs } from '../components/EditorialTabs';
 import { FlipCard } from '../components/FlipCard';
 import { FundamentalsSheet } from '../components/FundamentalsSheet';
 import { InlineCodeText } from '../components/InlineCodeText';
@@ -98,47 +100,17 @@ export function GenAiLabView({
   const masteredCount = aiCards.filter((c) => masteredCardIds.includes(c.id)).length;
 
   return (
-    <div className="space-y-8">
-      {/* Editorial Section Intro */}
-      <div className="border-b border-[var(--line-hairline)] pb-5 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-        <div className="space-y-1.5">
-          <div className="font-mono-data text-[11.5px] text-[var(--accent-cobalt)] font-semibold">
-            GenAI, RAG, MCP & Applied ML · {masteredCount}/{aiCards.length} concepts mastered
-          </div>
-          <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[var(--ink-primary)]">
-            Move Beyond Demos Into Production AI Systems
-          </h1>
-          <p className="text-[14.5px] text-[var(--ink-secondary)] max-w-[68ch]">
-            Connect your real builds (Claude Certified Architect, OpsPilot LangGraph, 26-tool FastMCP, XGBoost Datastream Intelligence, and Groq RAG) directly to Tier-1 production questions on evals, KV-cache latency, MCP security, and unit economics.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
-          <div className="flex gap-1 border border-[var(--line-hairline)] rounded-[5px] p-1 bg-[var(--bg-recess)]">
-            <button
-              type="button"
-              onClick={() => setModeTab('lab')}
-              className={`btn-tactile px-3 py-1.5 rounded-[4px] text-[12.5px] font-medium inline-flex items-center gap-1.5 cursor-pointer ${
-                modeTab === 'lab'
-                  ? 'bg-[var(--bg-folio)] text-[var(--accent-cobalt)] border border-[var(--line-hairline)]'
-                  : 'text-[var(--ink-secondary)]'
-              }`}
-            >
-              <Atom size={15} weight={modeTab === 'lab' ? 'fill' : 'regular'} />
-              <span>Simulator & Prod Lab</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setModeTab('fundamentals')}
-              className={`btn-tactile px-3 py-1.5 rounded-[4px] text-[12.5px] font-medium inline-flex items-center gap-1.5 cursor-pointer ${
-                modeTab === 'fundamentals'
-                  ? 'bg-[var(--bg-folio)] text-[var(--accent-cobalt)] border border-[var(--line-hairline)]'
-                  : 'text-[var(--ink-secondary)]'
-              }`}
-            >
-              <BookOpen size={15} weight={modeTab === 'fundamentals' ? 'fill' : 'regular'} />
-              <span>AI & ML Basics ({aiFundamentals.length})</span>
-            </button>
+    <div className="space-y-7">
+      {/* Architectural Header + Underline Tabs */}
+      <div className="space-y-3">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
+          <div className="space-y-1">
+            <div className="font-mono-data text-[11px] text-[var(--ink-muted)]">
+              Studio 04 · {masteredCount}/{aiCards.length} GenAI & MCP patterns mastered
+            </div>
+            <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[var(--ink-primary)]">
+              Move Beyond Demos Into Production AI Systems
+            </h1>
           </div>
 
           <button
@@ -160,6 +132,22 @@ export function GenAiLabView({
             <span>Run AI Lead Probe</span>
           </button>
         </div>
+
+        <EditorialTabs
+          layoutGroup="genai-sub-tabs"
+          ariaLabel="GenAI studio modes"
+          activeId={modeTab}
+          onSelect={setModeTab}
+          items={[
+            { id: 'lab', label: 'Simulator & Prod Lab', icon: Atom },
+            {
+              id: 'fundamentals',
+              label: 'AI & ML Basics',
+              badge: aiFundamentals.length,
+              icon: BookOpen,
+            },
+          ]}
+        />
       </div>
 
       {modeTab === 'fundamentals' ? (
@@ -377,6 +365,12 @@ export function GenAiLabView({
             </div>
           </div>
         </div>
+
+        <RagPipelineVisualizer
+          useReranker={useReranker}
+          cacheHitPct={cacheHitPct}
+          modelTier={modelTier}
+        />
       </section>
 
       {/* 3D Flip Flashcards Grid with Category Filters */}

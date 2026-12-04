@@ -1,5 +1,6 @@
 import { BookOpen, CaretRight, CheckCircle, Play, Sparkle, Stack, WarningCircle } from '@phosphor-icons/react';
 import { useMemo, useState } from 'react';
+import { EditorialTabs } from '../components/EditorialTabs';
 import { FlipCard } from '../components/FlipCard';
 import { FundamentalsSheet } from '../components/FundamentalsSheet';
 import { InlineCodeText } from '../components/InlineCodeText';
@@ -93,46 +94,16 @@ export function MernStackView({
   const masteredCount = totalMernCards.filter((c) => masteredCardIds.includes(c.id)).length;
 
   return (
-    <div className="space-y-8">
-      <div className="border-b border-[var(--line-hairline)] pb-5 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-        <div className="space-y-1.5">
-          <div className="font-mono-data text-[11.5px] text-[var(--accent-cobalt)] font-semibold">
-            MERN, GraphQL, Databases & Multi-Cloud · {masteredCount}/{totalMernCards.length} mastered
-          </div>
-          <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[var(--ink-primary)]">
-            Sharpen Your 10-Year Full-Stack & Data Internals
-          </h1>
-          <p className="text-[14.5px] text-[var(--ink-secondary)] max-w-[68ch]">
-            Senior Tech Lead, EM, and Architect screens probe whether you know what happens under the hood in Node.js event loops, React concurrent Fiber, GraphQL DataLoader, SQL MVCC locks, MongoDB indexes, and Redis caching.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
-          <div className="flex gap-1 border border-[var(--line-hairline)] rounded-[5px] p-1 bg-[var(--bg-recess)]">
-            <button
-              type="button"
-              onClick={() => setModeTab('internals')}
-              className={`btn-tactile px-3 py-1.5 rounded-[4px] text-[12.5px] font-medium inline-flex items-center gap-1.5 cursor-pointer ${
-                modeTab === 'internals'
-                  ? 'bg-[var(--bg-folio)] text-[var(--accent-cobalt)] border border-[var(--line-hairline)]'
-                  : 'text-[var(--ink-secondary)]'
-              }`}
-            >
-              <Stack size={15} weight={modeTab === 'internals' ? 'fill' : 'regular'} />
-              <span>Internals & Quizzes</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setModeTab('fundamentals')}
-              className={`btn-tactile px-3 py-1.5 rounded-[4px] text-[12.5px] font-medium inline-flex items-center gap-1.5 cursor-pointer ${
-                modeTab === 'fundamentals'
-                  ? 'bg-[var(--bg-folio)] text-[var(--accent-cobalt)] border border-[var(--line-hairline)]'
-                  : 'text-[var(--ink-secondary)]'
-              }`}
-            >
-              <BookOpen size={15} weight={modeTab === 'fundamentals' ? 'fill' : 'regular'} />
-              <span>JS / React / SQL Basics ({mernFundamentals.length})</span>
-            </button>
+    <div className="space-y-7">
+      <div className="space-y-3">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
+          <div className="space-y-1">
+            <div className="font-mono-data text-[11px] text-[var(--ink-muted)]">
+              Studio 05 · {masteredCount}/{totalMernCards.length} stack internals mastered
+            </div>
+            <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[var(--ink-primary)]">
+              Full-Stack Internals, SQL Locking & Multi-Cloud
+            </h1>
           </div>
 
           <button
@@ -154,6 +125,22 @@ export function MernStackView({
             <span>Rapid-Fire Stack Check</span>
           </button>
         </div>
+
+        <EditorialTabs
+          layoutGroup="mern-sub-tabs"
+          ariaLabel="MERN studio modes"
+          activeId={modeTab}
+          onSelect={setModeTab}
+          items={[
+            { id: 'internals', label: 'Internals & Stepper', icon: Stack },
+            {
+              id: 'fundamentals',
+              label: 'JS / React / SQL Basics',
+              badge: mernFundamentals.length,
+              icon: BookOpen,
+            },
+          ]}
+        />
       </div>
 
       {modeTab === 'fundamentals' ? (

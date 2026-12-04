@@ -57,8 +57,25 @@
     margin: 0;
     min-height: 100dvh;
     background-color: var(--bg-desk);
+    background-image: radial-gradient(
+      ellipse 85% 45% at 50% 0%,
+      rgba(248, 246, 240, 0.72),
+      transparent 70%
+    );
     color: var(--ink-primary);
     line-height: 1.55;
+    position: relative;
+  }
+
+  /* Subtle tactile uncoated paper grain overlay (zero layout cost) */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 60;
+    opacity: 0.028;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 
   ::selection {
@@ -205,13 +222,34 @@
   transform: rotateY(180deg);
 }
 
+/* Editorial plates printed directly onto warm studio rag paper */
+.editorial-plate-blend {
+  mix-blend-mode: multiply;
+}
+
+/* Off-main-thread equalizer bars for acoustic pacing feedback */
+@keyframes eqPulse {
+  0%, 100% {
+    transform: scaleY(0.28);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.atelier-eq-bar {
+  transform-origin: center bottom;
+  animation: eqPulse 0.9s var(--ease-in-out) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
   .edge-flow-animated,
   .edge-flow-stress,
-  .metronome-live-pulse {
+  .metronome-live-pulse,
+  .atelier-eq-bar {
     animation: none;
   }
   .folio-interactive:hover {

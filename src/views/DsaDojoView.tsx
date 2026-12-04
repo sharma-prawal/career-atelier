@@ -14,6 +14,7 @@ import {
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useMemo, useState } from 'react';
 import { DsaStepVisualizer } from '../components/DsaStepVisualizer';
+import { EditorialTabs } from '../components/EditorialTabs';
 import { FundamentalsSheet } from '../components/FundamentalsSheet';
 import { InlineCodeText } from '../components/InlineCodeText';
 import { DSA_PROBLEMS } from '../data/dsaProblems';
@@ -117,46 +118,37 @@ export function DsaDojoView({
 
   return (
     <div className="space-y-4">
-      {/* Compact Editorial Header */}
-      <div className="border-b border-[var(--line-hairline)] pb-3 flex flex-col lg:flex-row lg:items-end justify-between gap-3">
-        <div className="space-y-1">
-          <div className="font-mono-data text-[11.5px] text-[var(--accent-cobalt)] font-semibold">
-            Senior Coding & Concurrency Dojo · {solvedDsaIds.length}/{DSA_PROBLEMS.length} patterns verified
+      {/* Architectural Chapter Masthead + Underline Switcher */}
+      <div className="space-y-3">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
+          <div className="space-y-1">
+            <div className="font-mono-data text-[11px] text-[var(--ink-muted)]">
+              Studio 02 · {solvedDsaIds.length}/{DSA_PROBLEMS.length} patterns verified
+            </div>
+            <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[var(--ink-primary)]">
+              High-ROI DSA Without 500-Problem Grind
+            </h1>
           </div>
-          <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[var(--ink-primary)]">
-            High-ROI DSA Without 500-Problem Grind
-          </h1>
-          <p className="text-[13.5px] text-[var(--ink-secondary)] max-w-[68ch]">
-            Every pattern maps to 10-YoE technical screens. Step through a visual dry-run trace, write JavaScript with Cmd/Ctrl+Enter, and run live tests in-browser.
+          <p className="text-[13px] text-[var(--ink-secondary)] max-w-[44ch]">
+            Step through a dry-run trace, write JavaScript with Cmd/Ctrl+Enter, and run live tests in-browser.
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-1 border border-[var(--line-hairline)] rounded-[5px] p-1 bg-[var(--bg-recess)] shrink-0">
-          <button
-            type="button"
-            onClick={() => setModeTab('dojo')}
-            className={`btn-tactile px-3 py-1.5 rounded-[4px] text-[12.5px] font-medium inline-flex items-center gap-1.5 cursor-pointer ${
-              modeTab === 'dojo'
-                ? 'bg-[var(--bg-folio)] text-[var(--accent-cobalt)] border border-[var(--line-hairline)]'
-                : 'text-[var(--ink-secondary)]'
-            }`}
-          >
-            <Code size={15} weight={modeTab === 'dojo' ? 'fill' : 'regular'} />
-            <span>Live Coding ({DSA_PROBLEMS.length})</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setModeTab('fundamentals')}
-            className={`btn-tactile px-3 py-1.5 rounded-[4px] text-[12.5px] font-medium inline-flex items-center gap-1.5 cursor-pointer ${
-              modeTab === 'fundamentals'
-                ? 'bg-[var(--bg-folio)] text-[var(--accent-cobalt)] border border-[var(--line-hairline)]'
-                : 'text-[var(--ink-secondary)]'
-            }`}
-          >
-            <BookOpen size={15} weight={modeTab === 'fundamentals' ? 'fill' : 'regular'} />
-            <span>DSA Fundamentals ({dsaFundamentals.length})</span>
-          </button>
-        </div>
+        <EditorialTabs
+          layoutGroup="dsa-sub-tabs"
+          ariaLabel="DSA Dojo modes"
+          activeId={modeTab}
+          onSelect={setModeTab}
+          items={[
+            { id: 'dojo', label: 'Live Coding', badge: DSA_PROBLEMS.length, icon: Code },
+            {
+              id: 'fundamentals',
+              label: 'DSA Fundamentals',
+              badge: dsaFundamentals.length,
+              icon: BookOpen,
+            },
+          ]}
+        />
       </div>
 
       {modeTab === 'fundamentals' ? (
@@ -501,15 +493,21 @@ export function DsaDojoView({
                 ) : (
                   <>
                     <div className="flex items-center justify-between gap-2 text-[13px] font-semibold">
-                      <span
-                        className={
-                          runReport.passedCount === runReport.totalCount
-                            ? 'text-[var(--state-verified)]'
-                            : 'text-[var(--state-stretch)]'
-                        }
-                      >
-                        {runReport.passedCount} / {runReport.totalCount} Assertions Passed
-                      </span>
+                      {runReport.passedCount === runReport.totalCount ? (
+                        <motion.span
+                          initial={shouldReduceMotion ? false : { opacity: 0, transform: 'scale(0.92)' }}
+                          animate={{ opacity: 1, transform: 'scale(1)' }}
+                          transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] bg-[var(--state-verified)] text-white text-[12px] font-semibold"
+                        >
+                          <CheckCircle size={15} weight="fill" />
+                          <span>All {runReport.totalCount} Assertions Verified</span>
+                        </motion.span>
+                      ) : (
+                        <span className="text-[var(--state-stretch)]">
+                          {runReport.passedCount} / {runReport.totalCount} Assertions Passed
+                        </span>
+                      )}
                       <span className="font-mono-data text-[11.5px] text-[var(--ink-muted)]">
                         In-browser strict sandbox
                       </span>

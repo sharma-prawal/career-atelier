@@ -11,6 +11,7 @@ import {
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useEffect, useMemo, useState } from 'react';
 import { BlueprintCanvas } from '../components/BlueprintCanvas';
+import { EditorialTabs } from '../components/EditorialTabs';
 import { FundamentalsSheet } from '../components/FundamentalsSheet';
 import { ARCHITECTURE_BLUEPRINTS, PRACTICAL_CHALLENGES } from '../data/blueprints';
 import { FUNDAMENTAL_TOPICS } from '../data/fundamentals';
@@ -94,47 +95,38 @@ export function SystemsLabView({
 
   return (
     <div className="space-y-5">
-      <div className="border-b border-[var(--line-hairline)] pb-4 flex flex-col lg:flex-row lg:items-end justify-between gap-3">
-        <div className="space-y-1">
-          <div className="font-mono-data text-[11.5px] text-[var(--accent-cobalt)] font-semibold">
-            System Design & Architecture Studio
+      <div className="space-y-3">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
+          <div className="space-y-1">
+            <div className="font-mono-data text-[11px] text-[var(--ink-muted)]">
+              Studio 03 · Whiteboard Topologies, Scale Math & PR Reviews
+            </div>
+            <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[var(--ink-primary)]">
+              System Design & Architecture Studio
+            </h1>
           </div>
-          <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[var(--ink-primary)]">
-            Whiteboard Topologies, Capacity Math & PR Audits
-          </h1>
-          <p className="text-[13.5px] text-[var(--ink-secondary)] max-w-[68ch]">
-            Step live request packets through your production architectures, toggle 10x stress bursts, and test capacity math.
+          <p className="text-[13px] text-[var(--ink-secondary)] max-w-[46ch]">
+            Trace request hops through live topologies, simulate 10x stress surges, and defend trade-offs.
           </p>
         </div>
 
-        <div className="flex flex-wrap lg:flex-nowrap gap-1 border border-[var(--line-hairline)] rounded-[5px] p-1 bg-[var(--bg-recess)] shrink-0">
-          {(
-            [
-              { id: 'blueprints', label: `Blueprints (${ARCHITECTURE_BLUEPRINTS.length})`, icon: Graph },
-              { id: 'estimator', label: 'Capacity Math', icon: Gauge },
-              { id: 'practical', label: `PR Audits (${PRACTICAL_CHALLENGES.length})`, icon: Code },
-              { id: 'fundamentals', label: `Fundamentals (${sysFundamentals.length})`, icon: BookOpen },
-            ] as const
-          ).map((tab) => {
-            const Icon = tab.icon;
-            const active = subTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setSubTab(tab.id)}
-                className={`btn-tactile px-2.5 py-1.5 rounded-[4px] text-[12px] font-medium flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
-                  active
-                    ? 'bg-[var(--bg-folio)] text-[var(--accent-cobalt)] border border-[var(--line-hairline)]'
-                    : 'text-[var(--ink-secondary)]'
-                }`}
-              >
-                <Icon size={14} weight={active ? 'fill' : 'regular'} />
-                <span>{tab.label}</span>
-              </button>
-            );
-          })}
-        </div>
+        <EditorialTabs
+          layoutGroup="systems-sub-tabs"
+          ariaLabel="System design views"
+          activeId={subTab}
+          onSelect={setSubTab}
+          items={[
+            {
+              id: 'blueprints',
+              label: 'Blueprints',
+              badge: ARCHITECTURE_BLUEPRINTS.length,
+              icon: Graph,
+            },
+            { id: 'estimator', label: 'Capacity Math', icon: Gauge },
+            { id: 'practical', label: 'PR Audits', badge: PRACTICAL_CHALLENGES.length, icon: Code },
+            { id: 'fundamentals', label: 'Fundamentals', badge: sysFundamentals.length, icon: BookOpen },
+          ]}
+        />
       </div>
 
       {subTab === 'blueprints' && (
